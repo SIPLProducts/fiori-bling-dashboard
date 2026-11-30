@@ -49,6 +49,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
       { key: "sd.dispatches", label: "Dispatches", tileKey: "sd_dispatches" },
       { key: "sd.order-book", label: "Order Book", tileKey: "sd_order_book" },
       { key: "sd.open-sales-orders", label: "Open Sales Orders", tileKey: "sd_open_orders" },
+      { key: "sd.so-ageing", label: "SO Ageing", tileKey: "sd_so_ageing" },
     ],
   },
   {
@@ -86,6 +87,8 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     groupKey: "production-planning",
     children: [
       { key: "pp.daily-production-report", label: "Daily Production Report", tileKey: "pp_daily_production" },
+      { key: "pp.consumption-report", label: "Consumption Report", tileKey: "pp_consumption_report" },
+      { key: "pp.standard-vs-actual", label: "Standard vs. Actual", tileKey: "pp_standard_vs_actual" },
     ],
   },
   {

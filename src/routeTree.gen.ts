@@ -30,7 +30,9 @@ import { Route as AuthenticatedReportsMmOpenPurchaseOrdersRouteImport } from './
 import { Route as AuthenticatedReportsMmPurchaseOrdersRouteImport } from './routes/_authenticated/reports/mm/purchase-orders'
 import { Route as AuthenticatedReportsMmPurchaseRegisterRouteImport } from './routes/_authenticated/reports/mm/purchase-register'
 import { Route as AuthenticatedReportsModuleModuleRouteImport } from './routes/_authenticated/reports/module.$module'
+import { Route as AuthenticatedReportsPpConsumptionReportRouteImport } from './routes/_authenticated/reports/pp/consumption-report'
 import { Route as AuthenticatedReportsPpDailyProductionReportRouteImport } from './routes/_authenticated/reports/pp/daily-production-report'
+import { Route as AuthenticatedReportsPpStandardVsActualRouteImport } from './routes/_authenticated/reports/pp/standard-vs-actual'
 import { Route as AuthenticatedReportsSdDispatchesRouteImport } from './routes/_authenticated/reports/sd/dispatches'
 import { Route as AuthenticatedReportsSdDrilldownRouteImport } from './routes/_authenticated/reports/sd/drilldown'
 import { Route as AuthenticatedReportsSdFinanceGstRouteImport } from './routes/_authenticated/reports/sd/finance-gst'
@@ -169,10 +171,22 @@ const AuthenticatedReportsModuleModuleRoute =
     path: '/reports/module/$module',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReportsPpConsumptionReportRoute =
+  AuthenticatedReportsPpConsumptionReportRouteImport.update({
+    id: '/reports/pp/consumption-report',
+    path: '/reports/pp/consumption-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportsPpDailyProductionReportRoute =
   AuthenticatedReportsPpDailyProductionReportRouteImport.update({
     id: '/reports/pp/daily-production-report',
     path: '/reports/pp/daily-production-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReportsPpStandardVsActualRoute =
+  AuthenticatedReportsPpStandardVsActualRouteImport.update({
+    id: '/reports/pp/standard-vs-actual',
+    path: '/reports/pp/standard-vs-actual',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedReportsSdDispatchesRoute =
@@ -305,7 +319,9 @@ export interface FileRoutesByFullPath {
   '/reports/mm/purchase-orders': typeof AuthenticatedReportsMmPurchaseOrdersRoute
   '/reports/mm/purchase-register': typeof AuthenticatedReportsMmPurchaseRegisterRoute
   '/reports/module/$module': typeof AuthenticatedReportsModuleModuleRoute
+  '/reports/pp/consumption-report': typeof AuthenticatedReportsPpConsumptionReportRoute
   '/reports/pp/daily-production-report': typeof AuthenticatedReportsPpDailyProductionReportRoute
+  '/reports/pp/standard-vs-actual': typeof AuthenticatedReportsPpStandardVsActualRoute
   '/reports/sd/dispatches': typeof AuthenticatedReportsSdDispatchesRoute
   '/reports/sd/drilldown': typeof AuthenticatedReportsSdDrilldownRoute
   '/reports/sd/finance-gst': typeof AuthenticatedReportsSdFinanceGstRoute
@@ -345,7 +361,9 @@ export interface FileRoutesByTo {
   '/reports/mm/purchase-orders': typeof AuthenticatedReportsMmPurchaseOrdersRoute
   '/reports/mm/purchase-register': typeof AuthenticatedReportsMmPurchaseRegisterRoute
   '/reports/module/$module': typeof AuthenticatedReportsModuleModuleRoute
+  '/reports/pp/consumption-report': typeof AuthenticatedReportsPpConsumptionReportRoute
   '/reports/pp/daily-production-report': typeof AuthenticatedReportsPpDailyProductionReportRoute
+  '/reports/pp/standard-vs-actual': typeof AuthenticatedReportsPpStandardVsActualRoute
   '/reports/sd/dispatches': typeof AuthenticatedReportsSdDispatchesRoute
   '/reports/sd/drilldown': typeof AuthenticatedReportsSdDrilldownRoute
   '/reports/sd/finance-gst': typeof AuthenticatedReportsSdFinanceGstRoute
@@ -388,7 +406,9 @@ export interface FileRoutesById {
   '/_authenticated/reports/mm/purchase-orders': typeof AuthenticatedReportsMmPurchaseOrdersRoute
   '/_authenticated/reports/mm/purchase-register': typeof AuthenticatedReportsMmPurchaseRegisterRoute
   '/_authenticated/reports/module/$module': typeof AuthenticatedReportsModuleModuleRoute
+  '/_authenticated/reports/pp/consumption-report': typeof AuthenticatedReportsPpConsumptionReportRoute
   '/_authenticated/reports/pp/daily-production-report': typeof AuthenticatedReportsPpDailyProductionReportRoute
+  '/_authenticated/reports/pp/standard-vs-actual': typeof AuthenticatedReportsPpStandardVsActualRoute
   '/_authenticated/reports/sd/dispatches': typeof AuthenticatedReportsSdDispatchesRoute
   '/_authenticated/reports/sd/drilldown': typeof AuthenticatedReportsSdDrilldownRoute
   '/_authenticated/reports/sd/finance-gst': typeof AuthenticatedReportsSdFinanceGstRoute
@@ -431,7 +451,9 @@ export interface FileRouteTypes {
     | '/reports/mm/purchase-orders'
     | '/reports/mm/purchase-register'
     | '/reports/module/$module'
+    | '/reports/pp/consumption-report'
     | '/reports/pp/daily-production-report'
+    | '/reports/pp/standard-vs-actual'
     | '/reports/sd/dispatches'
     | '/reports/sd/drilldown'
     | '/reports/sd/finance-gst'
@@ -471,7 +493,9 @@ export interface FileRouteTypes {
     | '/reports/mm/purchase-orders'
     | '/reports/mm/purchase-register'
     | '/reports/module/$module'
+    | '/reports/pp/consumption-report'
     | '/reports/pp/daily-production-report'
+    | '/reports/pp/standard-vs-actual'
     | '/reports/sd/dispatches'
     | '/reports/sd/drilldown'
     | '/reports/sd/finance-gst'
@@ -513,7 +537,9 @@ export interface FileRouteTypes {
     | '/_authenticated/reports/mm/purchase-orders'
     | '/_authenticated/reports/mm/purchase-register'
     | '/_authenticated/reports/module/$module'
+    | '/_authenticated/reports/pp/consumption-report'
     | '/_authenticated/reports/pp/daily-production-report'
+    | '/_authenticated/reports/pp/standard-vs-actual'
     | '/_authenticated/reports/sd/dispatches'
     | '/_authenticated/reports/sd/drilldown'
     | '/_authenticated/reports/sd/finance-gst'
@@ -691,11 +717,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportsModuleModuleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports/pp/consumption-report': {
+      id: '/_authenticated/reports/pp/consumption-report'
+      path: '/reports/pp/consumption-report'
+      fullPath: '/reports/pp/consumption-report'
+      preLoaderRoute: typeof AuthenticatedReportsPpConsumptionReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reports/pp/daily-production-report': {
       id: '/_authenticated/reports/pp/daily-production-report'
       path: '/reports/pp/daily-production-report'
       fullPath: '/reports/pp/daily-production-report'
       preLoaderRoute: typeof AuthenticatedReportsPpDailyProductionReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/pp/standard-vs-actual': {
+      id: '/_authenticated/reports/pp/standard-vs-actual'
+      path: '/reports/pp/standard-vs-actual'
+      fullPath: '/reports/pp/standard-vs-actual'
+      preLoaderRoute: typeof AuthenticatedReportsPpStandardVsActualRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/reports/sd/dispatches': {
@@ -862,7 +902,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportsMmPurchaseOrdersRoute: typeof AuthenticatedReportsMmPurchaseOrdersRoute
   AuthenticatedReportsMmPurchaseRegisterRoute: typeof AuthenticatedReportsMmPurchaseRegisterRoute
   AuthenticatedReportsModuleModuleRoute: typeof AuthenticatedReportsModuleModuleRoute
+  AuthenticatedReportsPpConsumptionReportRoute: typeof AuthenticatedReportsPpConsumptionReportRoute
   AuthenticatedReportsPpDailyProductionReportRoute: typeof AuthenticatedReportsPpDailyProductionReportRoute
+  AuthenticatedReportsPpStandardVsActualRoute: typeof AuthenticatedReportsPpStandardVsActualRoute
   AuthenticatedReportsSdDispatchesRoute: typeof AuthenticatedReportsSdDispatchesRoute
   AuthenticatedReportsSdDrilldownRoute: typeof AuthenticatedReportsSdDrilldownRoute
   AuthenticatedReportsSdFinanceGstRoute: typeof AuthenticatedReportsSdFinanceGstRoute
@@ -906,8 +948,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportsMmPurchaseRegisterRoute:
     AuthenticatedReportsMmPurchaseRegisterRoute,
   AuthenticatedReportsModuleModuleRoute: AuthenticatedReportsModuleModuleRoute,
+  AuthenticatedReportsPpConsumptionReportRoute:
+    AuthenticatedReportsPpConsumptionReportRoute,
   AuthenticatedReportsPpDailyProductionReportRoute:
     AuthenticatedReportsPpDailyProductionReportRoute,
+  AuthenticatedReportsPpStandardVsActualRoute:
+    AuthenticatedReportsPpStandardVsActualRoute,
   AuthenticatedReportsSdDispatchesRoute: AuthenticatedReportsSdDispatchesRoute,
   AuthenticatedReportsSdDrilldownRoute: AuthenticatedReportsSdDrilldownRoute,
   AuthenticatedReportsSdFinanceGstRoute: AuthenticatedReportsSdFinanceGstRoute,
