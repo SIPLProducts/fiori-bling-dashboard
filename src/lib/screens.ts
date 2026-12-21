@@ -105,6 +105,10 @@ export const PERMISSION_MODULES: PermissionModule[] = [
   },
 ];
 
+export const REPORT_TABLE_SCREENS = PERMISSION_MODULES
+  .filter((module) => module.key.startsWith("module."))
+  .flatMap((module) => module.children);
+
 export const MODULE_CHILD_SCREENS = PERMISSION_MODULES.flatMap((module) => module.children);
 
 export function permissionModule(moduleKey: string): PermissionModule | undefined {

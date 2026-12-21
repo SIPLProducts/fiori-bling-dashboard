@@ -12,6 +12,7 @@ import { datedFileName } from "@/lib/format";
 import { radiantBar } from "@/lib/radiant";
 import { tintForTitle, TINTS, type Tint } from "@/lib/card-tints";
 import { AGING_BUCKETS, agingBucket, istToday, openPoTotals, sortOpenPoByDate, poStatus, sumBy, type OpenPoRow, type OpenPoStatus } from "@/lib/open-po-data";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 const COLORS = ["#1f6fd1", "#0f9d8a", "#e08a1e", "#8e44ad", "#d64550", "#3a8dde", "#16a3b8", "#c0841a", "#5c6bc0", "#2e8b57"];
 const AGING_COLORS = ["#0f9d8a", "#1f6fd1", "#e08a1e", "#d64550", "#6b7280"];
@@ -153,7 +154,7 @@ export function OpenPoDashboard({ rows }: { rows: OpenPoRow[] }) {
       {([["Business", subG1], ["Product Group", subG2], ["Location", subG3]] as const).map(([label, g]) => <Card key={label} tint={(["violet", "amber", "mint"] as const)[label === "Business" ? 0 : label === "Product Group" ? 1 : 2]} title={`Open Value by ${label}`} sub="₹ Cr">{g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <p className="py-8 text-center text-xs text-muted-foreground">No data</p>}</Card>)}
     </div>
 
-    <div data-pdf-exclude><DetailsTable rows={filtered} today={today} /></div>
+    <TableAccessGate screenKey="mm.open-purchase-orders"><div data-pdf-exclude><DetailsTable rows={filtered} today={today} /></div></TableAccessGate>
     <PlantPopup plant={plantPick} rows={filtered} onClose={() => setPlantPick(null)} />
   </div>;
 }

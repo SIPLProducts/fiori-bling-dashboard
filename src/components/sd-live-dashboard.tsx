@@ -57,6 +57,7 @@ import { SalesRefreshButton } from "@/components/sales-refresh-button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassLoadingPage } from "@/components/glass-loading-page";
+import { TableAccessGate } from "@/components/table-access-gate";
 import {
   Dialog,
   DialogContent,
@@ -3300,13 +3301,13 @@ export function SdLiveDashboard() {
             </Panel>
           </div>
 
-          <div data-pdf-exclude>
+          <TableAccessGate screenKey="sd.total-sales"><div data-pdf-exclude>
             <LinesTable
               rows={tableRows}
               pcColors={pcColors.map}
               pcLegend={pcLegend}
             />
-          </div>
+          </div></TableAccessGate>
             </>
           )}
         </>

@@ -14,29 +14,36 @@ export type AccessSnapshot = {
   roleKeys: string[];
   isSuperAdmin: boolean;
   screens: string[];
+  tableDeniedScreens: string[];
 };
 
 const ALL_SCREENS = SCREENS.map((screen) => screen.key);
 
 /** Role keys + effective screen permissions for a user (union across their roles). */
 export async function accessForUser(userId: string): Promise<AccessSnapshot> {
-  const assignments = await withAuthRetry(() =>
-    supabase.from("user_role_assignments").select("role_key").eq("user_id", userId),
-  );
+  const [assignments, tableAccess] = await Promise.all([
+    withAuthRetry(() =>
+      supabase.from("user_role_assignments").select("role_key").eq("user_id", userId),
+    ),
+    withAuthRetry(() =>
+      supabase.from("user_table_access").select("screen_key").eq("user_id", userId).eq("allowed", false),
+    ),
+  ]);
 
+  const tableDeniedScreens = (tableAccess ?? []).map((row) => row.screen_key);
   const roleKeys = (assignments ?? []).map((row) => row.role_key);
   const isSuperAdmin = roleKeys.includes(SUPER_ADMIN_ROLE_KEY);
   if (isSuperAdmin) {
-    return { roleKeys, isSuperAdmin, screens: ALL_SCREENS };
+    return { roleKeys, isSuperAdmin, screens: ALL_SCREENS, tableDeniedScreens };
   }
-  if (!roleKeys.length) return { roleKeys, isSuperAdmin: false, screens: [] };
+  if (!roleKeys.length) return { roleKeys, isSuperAdmin: false, screens: [], tableDeniedScreens };
 
   const grants = await withAuthRetry(() =>
     supabase.from("role_screens").select("screen_key").in("role_key", roleKeys),
   );
 
   const screens = Array.from(new Set((grants ?? []).map((row) => row.screen_key)));
-  return { roleKeys, isSuperAdmin: false, screens };
+  return { roleKeys, isSuperAdmin: false, screens, tableDeniedScreens };
 }
 
 export async function currentAccess(): Promise<AccessSnapshot & { userId: string }> {

@@ -4,6 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { accessForUser, listRoles } from "./access";
 import { SUPER_ADMIN_ROLE_KEY } from "./screens";
 import { normalizeAccessList } from "./user-access";
+import { normalizeDeniedTableScreens, type TableAccessEntry } from "./table-access";
 
 async function normalizeAccess<T extends { plants: string[]; profit_centers: string[] }>(form: T): Promise<T> {
   const { data } = await supabase.from("sap_user_dropdown_masters").select("category, code");
@@ -34,6 +35,7 @@ export type PortalUser = {
   company: string | null;
   status: UserStatus;
   roles: string[];
+  tableDeniedScreens: string[];
 };
 
 export type UserFormInput = {
@@ -55,6 +57,7 @@ export type UserFormInput = {
   password: string;
   confirmPassword: string;
   roleKey: string;
+  tableAccess: TableAccessEntry[];
 };
 
 
@@ -93,7 +96,7 @@ function signUpClient() {
 export async function listPortalUsers(): Promise<PortalUser[]> {
   await requireScreen("admin.users", "User Management");
 
-  const [profilesRes, rolesRes] = await Promise.all([
+  const [profilesRes, rolesRes, tableAccessRes] = await Promise.all([
     supabase
       .from("profiles")
       .select(
@@ -101,9 +104,11 @@ export async function listPortalUsers(): Promise<PortalUser[]> {
       )
       .order("created_at"),
     supabase.from("user_role_assignments").select("user_id, role_key"),
+    supabase.from("user_table_access").select("user_id, screen_key").eq("allowed", false),
   ]);
   if (profilesRes.error) throw profilesRes.error;
   if (rolesRes.error) throw rolesRes.error;
+  if (tableAccessRes.error) throw tableAccessRes.error;
 
   return (profilesRes.data ?? []).map((profile) => ({
     ...profile,
@@ -111,6 +116,9 @@ export async function listPortalUsers(): Promise<PortalUser[]> {
     roles: (rolesRes.data ?? [])
       .filter((row) => row.user_id === profile.id)
       .map((row) => row.role_key),
+    tableDeniedScreens: (tableAccessRes.data ?? [])
+      .filter((row) => row.user_id === profile.id)
+      .map((row) => row.screen_key),
   }));
 }
 
@@ -217,6 +225,7 @@ export async function createPortalUser(input: { data: UserFormInput }) {
   if (profileUpdate.error) throw profileUpdate.error;
 
   await setRoleAssignment(userId, form.roleKey);
+  await setTableAccess(userId, form.tableAccess);
   return { ok: true, id: userId };
 }
 
@@ -252,6 +261,7 @@ export async function updatePortalUser(input: {
   if (error) throw error;
 
   await setRoleAssignment(form.id, form.roleKey);
+  await setTableAccess(form.id, form.tableAccess);
 
   if (form.password) {
     // Anyone granted the User Management screen may reset a password; the
@@ -302,6 +312,20 @@ async function setRoleAssignment(userId: string, roleKey: string) {
     _role_key: roleKey,
   });
   if (error) throw new Error(error.message);
+}
+
+async function setTableAccess(userId: string, entries: TableAccessEntry[]) {
+  const deniedScreens = normalizeDeniedTableScreens(entries);
+  const { error: removeError } = await supabase
+    .from("user_table_access")
+    .delete()
+    .eq("user_id", userId);
+  if (removeError) throw removeError;
+  if (!deniedScreens.length) return;
+  const { error: insertError } = await supabase
+    .from("user_table_access")
+    .insert(deniedScreens.map((screen_key) => ({ user_id: userId, screen_key, allowed: false })));
+  if (insertError) throw insertError;
 }
 
 

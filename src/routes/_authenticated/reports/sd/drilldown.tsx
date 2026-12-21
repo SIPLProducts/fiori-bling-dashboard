@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { downloadCsv } from "@/lib/chart-export";
 import { applySdFilters, currentFiscalYear, fetchSdLines, type SdFilters, type SdLine } from "@/lib/sd-live";
 import { hasScreen } from "@/lib/screens";
+import { hasTableAccess } from "@/lib/table-access";
 import { useLaunchpad } from "@/lib/use-launchpad";
 import { STABLE_SALES_QUERY_OPTIONS } from "@/lib/stable-sales-query";
 
@@ -63,7 +64,8 @@ function NetSalesDrilldown() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: launchpad, isLoading: accessLoading } = useLaunchpad();
-  const allowed = hasScreen(launchpad?.screens, "sd.total-sales");
+  const allowed = hasScreen(launchpad?.screens, "sd.total-sales")
+    && hasTableAccess(launchpad?.tableDeniedScreens, "sd.total-sales");
   const { data, isLoading } = useQuery({
     queryKey: ["sd-live-lines", "v4-kdgrp"],
     queryFn: fetchSdLines,

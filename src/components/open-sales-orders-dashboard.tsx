@@ -56,6 +56,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
+import { TableAccessGate } from "@/components/table-access-gate";
 import { toast } from "sonner";
 import hblLogo from "@/assets/hbl-logo.png";
 import { exportDashboardPdf } from "@/lib/chart-export";
@@ -568,7 +569,7 @@ export function OpenSalesOrdersDashboard({ variant = "open-orders" }: { variant?
         </section>
       </div> : null}
 
-      <section data-pdf-exclude className="order-details overflow-hidden rounded-md border border-border bg-card shadow-tile">
+      <TableAccessGate screenKey={isSit ? "sd.sit" : isBook ? "sd.order-book" : "sd.open-sales-orders"}><section data-pdf-exclude className="order-details overflow-hidden rounded-md border border-border bg-card shadow-tile">
         <div className="order-details-header grid min-w-0 gap-2 border-b border-border px-4 py-3">
           <div className="min-w-0"><h2 className="text-sm font-semibold text-card-foreground">{isSit ? "Sales In Transit – Detailed View" : isBook ? "Order Book – Detailed View" : "Open Sales Orders Report – Detailed View (Aging Bucket)"}</h2><p className="text-[10px] text-muted-foreground">{formatNumber(tableData.length)} filtered line items</p></div>
           <div className="order-table-controls grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -593,7 +594,7 @@ export function OpenSalesOrdersDashboard({ variant = "open-orders" }: { variant?
         </Table>
         </div>
         <div data-pdf-exclude className="flex flex-wrap items-center justify-start gap-2 border-t border-border px-4 py-3"><span className="mr-2 text-xs text-muted-foreground">Page {currentTablePage} of {tablePageCount}</span><Button variant="outline" size="sm" aria-label="Previous table page" disabled={currentTablePage <= 1} onClick={() => setTablePage(Math.max(1, currentTablePage - 1))}><ChevronLeft />Previous</Button><Button variant="outline" size="sm" aria-label="Next table page" disabled={currentTablePage >= tablePageCount} onClick={() => setTablePage(Math.min(tablePageCount, currentTablePage + 1))}>Next<ChevronRight /></Button></div>
-      </section>
+      </section></TableAccessGate>
     </div>
   );
 }

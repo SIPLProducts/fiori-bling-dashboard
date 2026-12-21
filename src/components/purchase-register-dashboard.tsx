@@ -14,6 +14,7 @@ import { currentFy, fyLabel, monthOf, monthly, quarters, rankBy, typeTotals, typ
 import { OrderBookSubGroupChart } from "@/components/order-book-subgroup-chart";
 import { summarizeGroupsByDivision } from "@/lib/open-orders-groups";
 import { TINTS, type Tint } from "@/lib/card-tints";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 const COLORS = ["#1f6fd1", "#0f9d8a", "#2e8b57", "#e08a1e", "#8e44ad", "#d64550", "#3a8dde", "#16a3b8", "#c0841a", "#5c6bc0"];
 const TYPE_COLOR: Record<PurchaseType, number> = { Domestic: 0, Imported: 3, Service: 4 };
@@ -209,7 +210,7 @@ export function PurchaseRegisterDashboard({ rows, prevYearRows, years, year, onY
           <tbody>{plants.map((r, i) => <tr key={r.code} className="border-t border-border/60"><td className="px-1.5 py-0.5 font-medium text-primary"><span className="mr-1 inline-block size-2 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />{r.code}</td><td className="truncate px-1.5 py-0.5">{plantInfo.get(r.code)?.full || "-"}</td><td className="px-1.5 py-0.5">{plantInfo.get(r.code)?.sh || "-"}</td><td className="px-1.5 py-0.5 text-right tabular-nums">{fmt(r.value)}</td></tr>)}</tbody>
           <tfoot><tr className="border-t-2 border-border bg-muted font-semibold"><td className="px-1.5 py-1" colSpan={3}>Total</td><td className="px-1.5 py-1 text-right tabular-nums">{fmt(sumValues(plants))}</td></tr></tfoot></table></Card>
     </div>
-    <div data-pdf-exclude><DetailsTable rows={filtered} /></div>
+    <TableAccessGate screenKey="mm.purchase-register"><div data-pdf-exclude><DetailsTable rows={filtered} /></div></TableAccessGate>
   </div>;
 }
 

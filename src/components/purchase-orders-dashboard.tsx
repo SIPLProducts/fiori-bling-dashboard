@@ -15,6 +15,7 @@ import type { MaterialTrend } from "@/lib/purchase-material-trend";
 import { TINTS } from "@/lib/card-tints";
 import { datedFileName } from "@/lib/format";
 import { monthlyByGroup, PO_GROUP_COLORS, PO_GROUPS, poGroup, poTotals, quarterlyCompare, sumInr, poToPurchaseRows, type PoRow } from "@/lib/purchase-orders-data";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 const COLORS = ["#1f6fd1", "#0f9d8a", "#e08a1e", "#8e44ad", "#d64550", "#3a8dde", "#16a3b8", "#c0841a", "#5c6bc0", "#2e8b57"];
 const CR = 1e7;
@@ -139,7 +140,7 @@ export function PurchaseOrdersDashboard({ rows }: { rows: PoRow[] }) {
 
     <MaterialTrendSection rows={zkRows} onOpen={(t) => { setOpenMat(t); window.scrollTo({ top: 0 }); }} />
 
-    <div data-pdf-exclude><DetailsTable rows={filtered} /></div>
+    <TableAccessGate screenKey="mm.purchase-orders"><div data-pdf-exclude><DetailsTable rows={filtered} /></div></TableAccessGate>
   </div>;
 }
 

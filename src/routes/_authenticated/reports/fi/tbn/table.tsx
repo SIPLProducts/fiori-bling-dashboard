@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLaunchpad } from "@/lib/use-launchpad";
 import { hasScreen } from "@/lib/screens";
+import { hasTableAccess } from "@/lib/table-access";
 import { listZtbnColumns, listZtbnRows, type ZtbnColumn } from "@/lib/ztbn";
 
 export const Route = createFileRoute("/_authenticated/reports/fi/tbn/table")({
@@ -36,7 +37,10 @@ function formatCell(value: string | number | null, column: ZtbnColumn): string {
 
 function TbnReport() {
   const { data: launchpad, isLoading: accessLoading } = useLaunchpad();
-  const allowed = launchpad?.isSuperAdmin || hasScreen(launchpad?.screens, "fi.tbn");
+  const allowed = Boolean(
+    (launchpad?.isSuperAdmin || hasScreen(launchpad?.screens, "fi.tbn"))
+    && hasTableAccess(launchpad?.tableDeniedScreens, "fi.tbn"),
+  );
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

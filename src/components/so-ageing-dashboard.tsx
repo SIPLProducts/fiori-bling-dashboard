@@ -7,6 +7,7 @@ import { TINTS } from "@/lib/card-tints";
 import { Card, Donut } from "@/components/open-po-dashboard";
 import { datedFileName } from "@/lib/format";
 import { ageGroup, ageGroupBuckets, ageTotals, bucketLabels, type AgeRow } from "@/lib/so-ageing-data";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 const CR = 1e7;
 const cr = (v: number) => (v / CR).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -113,12 +114,12 @@ export function SoAgeingDashboard({ rows }: { rows: AgeRow[] }) {
       {matBuckets.map(({ i, data: d }) => <Card key={i} title={`Material Wise ${labels[i]} Days`} sub="Top 10 · Val in Cr" tint="rose"><SingleColumns data={d} color={BUCKET_COLORS[i]!} label={`${labels[i]} days`} angled /></Card>)}
     </div>
     <div data-pdf-block><Card title="Profit Centre Wise Ageing" sub="Val in Cr" tint="amber"><BucketColumns data={pcs} labels={labels} /></Card></div>
-    <div data-pdf-exclude><Card title="Ageing Details" tint="neutral">
+    <TableAccessGate screenKey="inv.inventory-aging"><div data-pdf-exclude><Card title="Ageing Details" tint="neutral">
       <div className="mb-2 flex flex-wrap items-center gap-2"><input className="h-8 w-60 rounded-md border border-border bg-background px-2 text-xs" placeholder="Search plant, material, batch…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} /><Button size="sm" variant="outline" onClick={exportXlsx}>Excel</Button><span className="text-[11px] text-muted-foreground">{table.length} lines</span></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[2000px] text-[11px]"><thead><tr className="border-b text-left">{HEADS.map((h) => <th key={h} className="whitespace-nowrap px-2 py-1.5 font-bold">{h}</th>)}</tr></thead>
         <tbody>{table.slice(page * PAGE, page * PAGE + PAGE).map((r, i) => <tr key={i} className="border-b border-border/50">{cells(r).map((v, j) => <td key={j} className={`whitespace-nowrap px-2 py-1 ${typeof v === "number" ? "text-right tabular-nums" : ""}`}>{fmtCell(v, j)}</td>)}</tr>)}</tbody>
         <tfoot><tr className="border-t-2 border-border font-bold"><td className="px-2 py-1.5" colSpan={12}>Total ({table.length} lines)</td>{totals.map((v, j) => <td key={j} className="px-2 py-1.5 text-right tabular-nums">{fmtCell(v, j + 12)}</td>)}</tr></tfoot></table></div>
       <div className="mt-2 flex items-center gap-2 text-[11px]"><Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Prev</Button><span>Page {page + 1} / {pages}</span><Button size="sm" variant="outline" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next</Button></div>
-    </Card></div>
+    </Card></div></TableAccessGate>
   </div>;
 }

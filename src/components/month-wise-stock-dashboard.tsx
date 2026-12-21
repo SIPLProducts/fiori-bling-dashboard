@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useQuery } from "@tanstack/react-query";
 import { monthWiseStockMonthQuery, monthWiseStockMaterialsQuery } from "@/lib/month-wise-stock-data";
 import { sumBy, defaultPeriod, nowPeriodIST, latestPeriod, lastNMonthsByType, topWithOthers, toPurchaseRows, type StockRow } from "@/lib/month-wise-stock-map";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const crv = (v: number) => (v / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -108,7 +109,7 @@ export function MonthWiseStockDashboard({ rows }: { rows: StockRow[] }) {
 
     <ZrmmatCompareCard rows={zk} emptyLabel="no stock in selected months" />
 
-    <div data-pdf-exclude><MonthDetails period={lp} plants={f.plants} types={f.types} /></div>
+    <TableAccessGate screenKey="inv.month-wise-stock"><div data-pdf-exclude><MonthDetails period={lp} plants={f.plants} types={f.types} /></div></TableAccessGate>
   </div>;
 }
 

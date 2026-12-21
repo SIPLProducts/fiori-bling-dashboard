@@ -52,6 +52,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MultiSelect } from "@/components/multi-select";
+import { UserTableAccessFields } from "@/components/user-table-access-fields";
 import {
   Table,
   TableBody,
@@ -97,6 +98,7 @@ const EMPTY_FORM: UserFormInput = {
   password: "",
   confirmPassword: "",
   roleKey: "",
+  tableAccess: [],
 };
 
 function AdminUsers() {
@@ -247,6 +249,7 @@ function AdminUsers() {
       password: "",
       confirmPassword: "",
       roleKey: user.roles[0] ?? "",
+      tableAccess: user.tableDeniedScreens.map((screenKey) => ({ screenKey, allowed: false })),
     });
     setOpen(true);
   }
@@ -631,6 +634,9 @@ function AdminUsers() {
                   </SelectContent>
                 </Select>
               </Field>
+              <div className="sm:col-span-2 lg:col-span-3">
+                <UserTableAccessFields entries={form.tableAccess} onChange={(tableAccess) => setForm({ ...form, tableAccess })} />
+              </div>
               <Field label={editing ? "New Password" : "Password *"}>
                 <Input
                   type="password"

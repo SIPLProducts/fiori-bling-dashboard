@@ -26,6 +26,7 @@ export type LaunchpadData = {
   roles: string[];
   isSuperAdmin: boolean;
   screens: string[];
+  tableDeniedScreens: string[];
   profile: { display_name: string | null; company: string | null; avatar_url: string | null } | null;
   groups: { key: string; title: string; sort_order: number }[];
   tiles: TileRecord[];
@@ -56,7 +57,7 @@ export async function getLaunchpad(): Promise<LaunchpadData> {
   const profileRes = { data: profile };
   const groupsRes = { data: groups };
 
-  const { roleKeys, isSuperAdmin, screens } = access;
+  const { roleKeys, isSuperAdmin, screens, tableDeniedScreens } = access;
   const tiles = ((tileRows ?? []) as unknown as TileRecord[]).filter((tile) => {
     if (isSuperAdmin) return true;
     const childScreen = childScreenForTile(tile);
@@ -69,6 +70,7 @@ export async function getLaunchpad(): Promise<LaunchpadData> {
     roles: roleKeys,
     isSuperAdmin,
     screens,
+    tableDeniedScreens,
     profile: profileRes.data ?? null,
     groups: groupsRes.data ?? [],
     tiles,

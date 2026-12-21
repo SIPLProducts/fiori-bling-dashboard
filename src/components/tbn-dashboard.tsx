@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { aggregateZtbn, profitCentresFromColumns, type ZtbnBalanceType, type ZtbnCentreSummary, type ZtbnColumn, type ZtbnGlSummary, type ZtbnRow } from "@/lib/ztbn";
 import { exportDashboardPdf } from "@/lib/chart-export";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { TableAccessGate } from "@/components/table-access-gate";
 
 function money(value: number) {
   const absolute = Math.abs(value);
@@ -153,7 +154,7 @@ export function TbnDashboard({ rows, columns }: { rows: ZtbnRow[]; columns: Ztbn
     <div className="mb-3 rounded-md border border-primary/20 bg-card shadow-tile">
       <div className="flex flex-col gap-2 border-b border-primary/15 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2"><span className="size-2 shrink-0 rounded-full bg-success" /><div className="min-w-0"><p className="text-xs font-semibold text-success">Live ZTBN data</p><p className="truncate text-[10px] text-muted-foreground">{latestImport ? `Last updated ${new Date(latestImport).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}` : "Connected to the current trial balance"}</p></div></div>
-        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={downloadPdf} disabled={isExporting}>{isExporting ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button><Button asChild variant="outline"><Link to="/reports/fi/tbn/table"><TableProperties className="size-4" />Full ZTBN Table</Link></Button></div>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={downloadPdf} disabled={isExporting}>{isExporting ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button><TableAccessGate screenKey="fi.tbn"><Button asChild variant="outline"><Link to="/reports/fi/tbn/table"><TableProperties className="size-4" />Full ZTBN Table</Link></Button></TableAccessGate></div>
       </div>
       <div className="px-3 py-2">
         <div className="mb-2 flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Filter className="size-4 text-primary" /><span className="text-sm font-semibold text-foreground">Filters</span>{activeFilterCount > 0 ? <span className="rounded-sm border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">{activeFilterCount} active</span> : null}</div><Button type="button" variant="reset" size="sm" onClick={resetFilters} disabled={activeFilterCount === 0}><RotateCcw className="size-3.5" />Reset</Button></div>

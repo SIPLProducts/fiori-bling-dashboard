@@ -12,6 +12,7 @@ import { downloadSalesRegisterExcel } from "@/lib/sales-register-export";
 import { TINTS, type Tint } from "@/lib/card-tints";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableAccessGate } from "@/components/table-access-gate";
 import { toLah, buildSalesRegister, salesRegisterGroupRows, salesRegisterTrend, type SalesRegisterDateRange, type SalesRegisterRow } from "@/lib/sales-register";
 
 const COLORS = ["#1f6fd1", "#0f9d8a", "#2e8b57", "#e08a1e", "#8e44ad", "#d64550", "#3a8dde", "#16a3b8", "#c0841a", "#5c6bc0"];
@@ -141,7 +142,7 @@ export function SalesRegisterDashboard({ rows: rawRows = [], range }: { rows?: S
         {([["cgst", 0], ["sgst", 3], ["igst", 4]] as const).map(([k, c]) => <Bar key={k} dataKey={k} name={k.toUpperCase()} stackId="t" fill={`url(#sr-tax-${c})`} />)}
       </BarChart></ResponsiveContainer> : <Empty />}</Card>
     </div>
-    <section data-pdf-exclude className="rounded-xl border border-border bg-card shadow-sm">
+    <TableAccessGate screenKey="sd.dispatches"><section data-pdf-exclude className="rounded-xl border border-border bg-card shadow-sm">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-3 py-2">
         <h2 className="flex min-w-0 items-center gap-2 truncate text-xs font-semibold"><BarChart3 className="size-4 shrink-0 text-primary" />Dispatches Details</h2>
         <div className="flex items-center gap-2">
@@ -192,6 +193,6 @@ export function SalesRegisterDashboard({ rows: rawRows = [], range }: { rows?: S
         <span>{page + 1} / {pages}</span>
         <button type="button" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className="btn-soft rounded-md px-2 py-0.5 disabled:opacity-40">Next</button>
       </div>
-    </section>
+    </section></TableAccessGate>
   </div>;
 }
