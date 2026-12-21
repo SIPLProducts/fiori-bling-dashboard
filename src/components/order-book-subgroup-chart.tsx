@@ -19,7 +19,7 @@ function SubTooltip({ active, payload, colors, label, unit = "orders" }: { activ
 }
 
 /** Order Book group chart: one stacked bar per group, split by division with radiant colours. Colours follow the order of `divisions`. */
-export function OrderBookSubGroupChart({ groups, divisions, pdf = false, groupLabel = "Sub Group", sit = false }: { sit?: boolean; groups: GroupDivisionSummary[]; divisions: string[]; pdf?: boolean; groupLabel?: string }) {
+export function OrderBookSubGroupChart({ groups, divisions, pdf = false, groupLabel = "Business", sit = false }: { sit?: boolean; groups: GroupDivisionSummary[]; divisions: string[]; pdf?: boolean; groupLabel?: string }) {
   const id = useId().replace(/:/g, "");
   const rows = pdf ? groups : groups.slice(0, 10);
   if (!rows.length) return <p className="py-8 text-center text-xs text-muted-foreground">No group data from SAP yet</p>;

@@ -19,7 +19,7 @@ const cr = (v: number) => Math.round((v / 1e7) * 100) / 100;
 const inr = (v: number) => `₹ ${Math.round(v).toLocaleString("en-IN")}`;
 
 const CARD_TINTS: Tint[] = ["sky", "peach", "teal", "violet", "amber", "mint", "rose", "steel"];
-const tintFor = (t: string) => CARD_TINTS[[...t].reduce((a, c) => a + c.charCodeAt(0), 0) % CARD_TINTS.length]!;
+const tintFor = (t: string) => CARD_TINTS[[...t.replace(/\bBusiness\b/g, "Sub Group 1").replace(/\bProduct Group\b/g, "Sub Group 2").replace(/\bLocation\b/g, "Sub Group 3")].reduce((a, c) => a + c.charCodeAt(0), 0) % CARD_TINTS.length]!;
 function Card({ title, children, className = "", tint }: { title: string; children: ReactNode; className?: string; tint?: Tint }) {
   const st = TINTS[tint ?? tintFor(title)];
   return <section className={`flex min-w-0 flex-col rounded-xl border p-2 shadow-sm ${className}`} style={st}>
@@ -100,7 +100,7 @@ export function SalesRegisterDashboard({ rows: rawRows = [], range }: { rows?: S
   const has = rows.length > 0;
   const sum = (k: "billedQty" | "netValue" | "invoiceValue" | "cgst" | "sgst" | "igst") => filtered.reduce((s, r) => s + r[k], 0);
   const channels = [...new Set(rows.map((r) => r.channelCode || r.channel))];
-  const heads = ["#", "Bill. Date", "Bill. Doc. No", "Invoice No", "Customer Name", "Industry Name", "Segment", "Distribution Channel", "Plant", "Plant Short Name", "Profit Center", "Main Group / Sub Group", "Material Description", "Billed Qty", "Net Value (₹)", "Invoice Value (₹)", "CGST (₹)", "SGST (₹)", "IGST (₹)", "Posting Status"];
+  const heads = ["#", "Bill. Date", "Bill. Doc. No", "Invoice No", "Customer Name", "Industry Name", "Segment", "Distribution Channel", "Plant", "Plant Short Name", "Profit Center", "Main Group / Business", "Material Description", "Billed Qty", "Net Value (₹)", "Invoice Value (₹)", "CGST (₹)", "SGST (₹)", "IGST (₹)", "Posting Status"];
   const R = "text-right tabular-nums whitespace-nowrap";
 
   return <div className="space-y-3">
@@ -121,7 +121,7 @@ export function SalesRegisterDashboard({ rows: rawRows = [], range }: { rows?: S
       <div className="min-w-0 lg:col-span-2"><Card title="Sales by Main Group">{has ? <OrderBookSubGroupChart groups={main.groups} divisions={main.divisions} groupLabel="Main Group" /> : <Empty />}</Card></div>
     </div>
     <div data-pdf-block className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {([["Sub Group 1", sub], ["Sub Group 2", sub2], ["Sub Group 3", sub3]] as const).map(([label, g]) => <Card key={label} title={`Sales by ${label}`}>{g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <Empty />}</Card>)}
+      {([["Business", sub], ["Product Group", sub2], ["Location", sub3]] as const).map(([label, g]) => <Card key={label} title={`Sales by ${label}`}>{g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <Empty />}</Card>)}
     </div>
     {(industries.length > 0 || segments.length > 0 || salesMen.length > 0) && <div data-pdf-block className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {salesMen.length > 0 && <Card title="Top 10 Sales Men"><div className="max-h-[260px] overflow-auto"><RankList data={salesMen} /></div></Card>}

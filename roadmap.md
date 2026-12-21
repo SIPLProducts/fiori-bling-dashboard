@@ -211,3 +211,5 @@
 - [x] Sales Register: visible chart colours, plant columns, rank lists, launchpad doc-type card, Distribution Channel column, coloured table, full Excel
 - [x] Month Wise Stock dashboard from Month Wise Upload
 - [x] Add Daily Production Year/Month filters with latest available month opening/Reset and initially empty posting dates; 10 tests pass, signed-in June/All/date filtering and Excel verified without runtime errors.
+
+- [x] Rename Sub Group 1/2/3 to Business / Product Group / Location across report cards, filters, tables and exports; preserved data and colors. Eight report screens and Purchase Register table headings verified. Net Sales remained loading; Excel had no matching rows and the sample PDF captured loading placeholders, so those runtime checks remain unverified.

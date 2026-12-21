@@ -32,7 +32,7 @@ export async function downloadOpenSalesOrdersExcel(rows: OpenSalesOrder[], fileN
     { header: "Profit Centre", key: "profitCentre", width: 17 },
     { header: "Profit Centre Name", key: "profitCentreName", width: 26 },
     { header: "Main Group", key: "mainGroup", width: 20 },
-    { header: "Sub Group", key: "subGroup", width: 20 },
+    { header: "Business", key: "subGroup", width: 20 },
     { header: "Sales Zone", key: "zone", width: 19 },
     { header: "Region", key: "region", width: 18 },
     { header: "Country", key: "country", width: 18 },

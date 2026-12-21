@@ -101,9 +101,9 @@ export function MonthWiseStockDashboard({ rows }: { rows: StockRow[] }) {
     </div>
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       {gCard("Main Group", (r) => r.mainGroup, "sky")}
-      {gCard("Sub Group 1", (r) => r.sub1, "teal")}
-      {gCard("Sub Group 2", (r) => r.sub2, "violet")}
-      {gCard("Sub Group 3", (r) => r.sub3, "rose")}
+      {gCard("Business", (r) => r.sub1, "teal")}
+      {gCard("Product Group", (r) => r.sub2, "violet")}
+      {gCard("Location", (r) => r.sub3, "rose")}
     </div>
 
     <ZrmmatCompareCard rows={zk} emptyLabel="no stock in selected months" />
@@ -120,7 +120,7 @@ function MonthDetails({ period, plants, types }: { period: string; plants: strin
   return <DetailsTable rows={rows} />;
 }
 
-const HEADS = ["Month", "Plant", "Plant Short Name", "Location", "Material", "Description", "Profit Centre", "Val Class", "Type", "Matl Group", "Main Group", "Sub Group 1", "Sub Group 2", "Sub Group 3", "UOM", "CB Qty", "CB Val"];
+const HEADS = ["Month", "Plant", "Plant Short Name", "Location", "Material", "Description", "Profit Centre", "Val Class", "Type", "Matl Group", "Main Group", "Business", "Product Group", "Location", "UOM", "CB Qty", "CB Val"];
 const cells = (r: StockRow) => [pl(r.period), r.plant, plantShort(r.plant), r.location, r.material, r.materialName, r.profitCenter, r.valClass, r.type, r.matGroup, r.mainGroup, r.sub1, r.sub2, r.sub3, r.unit, r.qty, r.value];
 
 function DetailsTable({ rows }: { rows: StockRow[] }) {

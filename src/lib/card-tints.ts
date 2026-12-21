@@ -10,7 +10,9 @@ export type Tint = keyof typeof TINTS;
 const TITLE_TINTS: Tint[] = ["sky", "peach", "teal", "violet", "amber", "mint", "rose", "steel", "copper"];
 /** Stable per-title tint so every card gets its own radiant background. */
 export function tintForTitle(title: string): Tint {
+  // Keep the original card colors when the display names change.
+  const colorTitle = title.replace(/\bBusiness\b/g, "Sub Group 1").replace(/\bProduct Group\b/g, "Sub Group 2").replace(/\bLocation\b/g, "Sub Group 3");
   let h = 0;
-  for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  for (const ch of colorTitle) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return TITLE_TINTS[h % TITLE_TINTS.length] ?? "neutral";
 }

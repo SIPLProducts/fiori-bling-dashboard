@@ -125,7 +125,7 @@ export function OpenPoDashboard({ rows }: { rows: OpenPoRow[] }) {
         <span>Filters</span><ChevronDown className={`size-4 transition-transform ${filtersCollapsed ? "-rotate-90" : ""}`} />
       </button>
       {filtersCollapsed ? null : <div className="grid grid-cols-2 gap-2 px-3 pb-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-11">
-      {field("plant", "Plant")}{field("poType", "PO Type")}{field("createdBy", "Created By")}{field("mainGroup", "Main Group")}{field("subGroup", "Sub Group")}
+      {field("plant", "Plant")}{field("poType", "PO Type")}{field("createdBy", "Created By")}{field("mainGroup", "Main Group")}{field("subGroup", "Business")}
       {field("vendor", "Vendor")}{field("material", "Material")}{field("status", "Delivery Status")}
       <label className="text-[10px] font-semibold text-muted-foreground">PO Date From<input type="date" className={sel} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
       <label className="text-[10px] font-semibold text-muted-foreground">PO Date To<input type="date" className={sel} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
@@ -150,7 +150,7 @@ export function OpenPoDashboard({ rows }: { rows: OpenPoRow[] }) {
     </div>
 
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-      {([["Sub Group 1", subG1], ["Sub Group 2", subG2], ["Sub Group 3", subG3]] as const).map(([label, g]) => <Card key={label} tint={(["violet", "amber", "mint"] as const)[label.endsWith("1") ? 0 : label.endsWith("2") ? 1 : 2]} title={`Open Value by ${label}`} sub="₹ Cr">{g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <p className="py-8 text-center text-xs text-muted-foreground">No data</p>}</Card>)}
+      {([["Business", subG1], ["Product Group", subG2], ["Location", subG3]] as const).map(([label, g]) => <Card key={label} tint={(["violet", "amber", "mint"] as const)[label === "Business" ? 0 : label === "Product Group" ? 1 : 2]} title={`Open Value by ${label}`} sub="₹ Cr">{g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <p className="py-8 text-center text-xs text-muted-foreground">No data</p>}</Card>)}
     </div>
 
     <div data-pdf-exclude><DetailsTable rows={filtered} today={today} /></div>
@@ -167,7 +167,7 @@ function DetailsTable({ rows, today }: { rows: OpenPoRow[]; today: string }) {
   const list = useMemo(() => sortOpenPoByDate(rows.filter((r) => !s || [r.poNo, r.vendorName, r.vendor, r.material, r.materialName, r.plantName, r.poType, r.poTypeCode, r.mainGroup, r.subGroup, r.subGroup2, r.subGroup3].some((v) => v.toLowerCase().includes(s)))), [rows, s]);
   const pages = Math.max(1, Math.ceil(list.length / size));
   const p = Math.min(page, pages - 1);
-  const heads = ["PO Date", "PO No", "Item", "PO Type", "Plant", "Plant Short Name", "Vendor", "Main Group", "Sub Group 1", "Sub Group 2", "Sub Group 3", "Material", "SLoc", "UOM", "PO Qty", "PO Value (₹)", "MIGO Qty", "MIGO Value (₹)", "Open Value (₹)", "Delivery Date", "Days"];
+  const heads = ["PO Date", "PO No", "Item", "PO Type", "Plant", "Plant Short Name", "Vendor", "Main Group", "Business", "Product Group", "Location", "Material", "SLoc", "UOM", "PO Qty", "PO Value (₹)", "MIGO Qty", "MIGO Value (₹)", "Open Value (₹)", "Delivery Date", "Days"];
   const num = new Set(["PO Qty", "PO Value (₹)", "MIGO Qty", "MIGO Value (₹)", "Open Value (₹)", "Days"]);
   const t = openPoTotals(list);
   const sumQ = list.reduce((a, r) => ({ po: a.po + r.poQty, migo: a.migo + r.migoQty }), { po: 0, migo: 0 });

@@ -19,7 +19,7 @@ const COLORS = ["#1f6fd1", "#0f9d8a", "#2e8b57", "#e08a1e", "#8e44ad", "#d64550"
 const TYPE_COLOR: Record<PurchaseType, number> = { Domestic: 0, Imported: 3, Service: 4 };
 const fmt = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const CARD_TINT: Record<string, Tint> = { "Purchase Trend": "sky", "Purchase by Type": "peach", "Top Materials": "steel", "Top Vendors": "rose", "Material Group": "teal", "Material Group Summary": "violet", "Monthly Expenditure": "amber", "Quarterly Comparison": "mint", "Plant Analytics": "copper", "Main Group": "teal", "Sub Group 1": "violet", "Sub Group 2": "amber", "Sub Group 3": "mint" };
+const CARD_TINT: Record<string, Tint> = { "Purchase Trend": "sky", "Purchase by Type": "peach", "Top Materials": "steel", "Top Vendors": "rose", "Material Group": "teal", "Material Group Summary": "violet", "Monthly Expenditure": "amber", "Quarterly Comparison": "mint", "Plant Analytics": "copper", "Main Group": "teal", "Business": "violet", "Product Group": "amber", "Location": "mint" };
 function Card({ title, sub, children, className = "" }: { title: string; sub?: ReactNode; children: ReactNode; className?: string }) {
   const tint = TINTS[CARD_TINT[title] ?? "neutral"];
   return <section className={`flex min-w-0 flex-col rounded-xl border p-2 ${className}`} style={tint}>
@@ -101,7 +101,7 @@ export function PurchaseRegisterDashboard({ rows, prevYearRows, years, year, onY
   const uniq = (k: "mainGroup" | "subGroup") => [...new Set(yearRows.map((r) => r[k] ?? "").filter(Boolean))].sort();
   const grpRows = (k: "mainGroup" | "subGroup" | "subGroup2" | "subGroup3") => filtered.filter((r) => (r[k] ?? "").trim()).map((r, i) => ({ name: r[k] ?? "", value: r.value, order: r.docNo || String(i), division: r.plantSh || r.plantName || r.plant }));
   const mainG = summarizeGroupsByDivision(grpRows("mainGroup"), (r) => r.name);
-  const subGs = [["Sub Group 1", summarizeGroupsByDivision(grpRows("subGroup"), (r) => r.name)], ["Sub Group 2", summarizeGroupsByDivision(grpRows("subGroup2"), (r) => r.name)], ["Sub Group 3", summarizeGroupsByDivision(grpRows("subGroup3"), (r) => r.name)]] as const;
+  const subGs = [["Business", summarizeGroupsByDivision(grpRows("subGroup"), (r) => r.name)], ["Product Group", summarizeGroupsByDivision(grpRows("subGroup2"), (r) => r.name)], ["Location", summarizeGroupsByDivision(grpRows("subGroup3"), (r) => r.name)]] as const;
   const materials = rankBy(filtered, (r) => r.material, (r) => r.materialName);
   const vendors = rankBy(filtered, (r) => r.vendor, (r) => r.vendorName);
   const qData = quarters(filtered, prevRows);
@@ -129,7 +129,7 @@ export function PurchaseRegisterDashboard({ rows, prevYearRows, years, year, onY
       <select className={sel} value={type} onChange={(e) => setType(e.target.value as "" | PurchaseType)} aria-label="Type"><option value="">All Types</option>{PURCHASE_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
       <select className={sel} value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Material Group"><option value="">All Material Groups</option>{allGroups.map((g) => <option key={g.name}>{g.name}</option>)}</select>
       <select className={sel} value={mainGrp} onChange={(e) => setMainGrp(e.target.value)} aria-label="Main Group"><option value="">All Main Groups</option>{uniq("mainGroup").map((g) => <option key={g}>{g}</option>)}</select>
-      <select className={sel} value={subGrp} onChange={(e) => setSubGrp(e.target.value)} aria-label="Sub Group"><option value="">All Sub Groups</option>{uniq("subGroup").map((g) => <option key={g}>{g}</option>)}</select>
+      <select className={sel} value={subGrp} onChange={(e) => setSubGrp(e.target.value)} aria-label="Business"><option value="">All Businesses</option>{uniq("subGroup").map((g) => <option key={g}>{g}</option>)}</select>
       <select className={sel} value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Month"><option value="">All Months</option>{MONTHS.map((m) => <option key={m}>{m}</option>)}</select>
       <label className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">Posting Date From<input type="date" className={sel} value={postFrom} max={postTo || undefined} onChange={(e) => setPostFrom(e.target.value)} aria-label="Posting Date From" /></label>
       <label className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">Posting Date To<input type="date" className={sel} value={postTo} min={postFrom || undefined} onChange={(e) => setPostTo(e.target.value)} aria-label="Posting Date To" /></label>
@@ -225,7 +225,7 @@ function DetailsTable({ rows }: { rows: PurchaseRow[] }) {
   const excel = async () => {
     const { Workbook } = await import("exceljs");
     const wb = new Workbook(); const sh = wb.addWorksheet("Purchase Register");
-    const h = sh.addRow(["#", "Posting Date", "Document No", "GR No", "Type", "Plant", "Plant Short Name", "Profit Center", "Vendor", "Material", "Material Name", "Material Group", "Main Group", "Sub Group 1", "Sub Group 2", "Sub Group 3", "Amount"]);
+    const h = sh.addRow(["#", "Posting Date", "Document No", "GR No", "Type", "Plant", "Plant Short Name", "Profit Center", "Vendor", "Material", "Material Name", "Material Group", "Main Group", "Business", "Product Group", "Location", "Amount"]);
     h.font = { bold: true, color: { argb: "FFFFFFFF" } }; h.eachCell((c) => { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0A6ED1" } }; });
     list.forEach((r, i) => sh.addRow([i + 1, dmy(r.date), r.docNo, r.grNo, r.type, r.plant, plantShort(r.plant, r.plantSh), r.profitCenter, `${r.vendor} ${r.vendorName}`.trim(), r.material, r.materialName, r.group, r.mainGroup, r.subGroup, r.subGroup2, r.subGroup3, Number(r.value.toFixed(4))]));
     sh.columns.forEach((c) => { c.width = 20; });
@@ -233,7 +233,7 @@ function DetailsTable({ rows }: { rows: PurchaseRow[] }) {
     const a = document.createElement("a"); a.href = url; a.download = datedFileName("Purchase Register", "xlsx"); a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const heads = ["#", "Posting Date", "Document No", "GR No", "Type", "Plant", "Plant Short Name", "Profit Center", "Vendor", "Material", "Material Group", "Main Group", "Sub Group 1", "Sub Group 2", "Sub Group 3", "Amount"];
+  const heads = ["#", "Posting Date", "Document No", "GR No", "Type", "Plant", "Plant Short Name", "Profit Center", "Vendor", "Material", "Material Group", "Main Group", "Business", "Product Group", "Location", "Amount"];
   return <section className="rounded-xl border border-border bg-card shadow-sm">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
       <h2 className="text-xs font-semibold">Purchase Register Details</h2>

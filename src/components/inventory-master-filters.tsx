@@ -14,9 +14,9 @@ export const INVENTORY_FILTER_FIELDS = [
   { key: "valType", label: "Valuation Type", sheet: "Sheet1", column: "Val. Type" },
   { key: "gl", label: "G/L Account", sheet: "Sheet1", column: "G/L Acct", desc: "GL Description" },
   { key: "mainGroup", label: "Main Group", sheet: "Data", column: "MNGRP1" },
-  { key: "sub1", label: "Sub Group 1", sheet: "Data", column: "PCGRP1" },
-  { key: "sub2", label: "Sub Group 2", sheet: "Data", column: "PCGRP2" },
-  { key: "sub3", label: "Sub Group 3", sheet: "Data", column: "PCGRP3" },
+  { key: "sub1", label: "Business", sheet: "Data", column: "PCGRP1" },
+  { key: "sub2", label: "Product Group", sheet: "Data", column: "PCGRP2" },
+  { key: "sub3", label: "Location", sheet: "Data", column: "PCGRP3" },
 ] as const;
 
 export type InventoryFilters = Record<string, string[] | null>;

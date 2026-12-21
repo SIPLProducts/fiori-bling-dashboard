@@ -1448,7 +1448,7 @@ function MainGroupBars({
               <span className="min-w-0 truncate text-foreground">Selected main group · {selected}</span>
             </>
           ) : (
-            <span>Click a bar to see its sub groups</span>
+            <span>Click a bar to see its businesses</span>
           )}
         </div>
         <span className="tabular shrink-0">₹{compact(categories.reduce((sum, item) => sum + item.value, 0))}</span>
@@ -1573,7 +1573,7 @@ function MainGroupBars({
                 }}
                 role="tooltip"
               >
-                <p className="font-semibold">Sub Group: {exactHover.subgroup}</p>
+                <p className="font-semibold">Business: {exactHover.subgroup}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
                   <span
                     className="size-2.5 shrink-0 rounded-sm"
@@ -1792,7 +1792,7 @@ function MainGroupTreemap({
               ))}
             </>
           ) : (
-            "Click a group to see its sub groups"
+            "Click a group to see its businesses"
           )}
         </span>
         <span className="tabular shrink-0">₹{compact(total)}</span>
@@ -1866,7 +1866,7 @@ const COLUMNS: Column[] = [
   { key: "segmentName", label: "Segment", render: (r) => r.segmentName || r.segmentCode || "—" },
   { key: "salesType", label: "Sales type", render: (r) => r.salesType || "—" },
   { key: "mainGroup", label: "Main Group", render: (r) => r.mainGroup || "—" },
-  { key: "subGroup", label: "Sub Group", render: (r) => r.subGroup || "—" },
+  { key: "subGroup", label: "Business", render: (r) => r.subGroup || "—" },
   { key: "pcShortName", label: "PC Short Name (Division)", render: (r) => r.pcShortName || "—" },
   { key: "material", label: "Material", render: (r) => r.material || "—" },
   { key: "materialDesc", label: "Material description", render: (r) => r.materialDesc || "—" },
@@ -2827,7 +2827,7 @@ export function SdLiveDashboard() {
           </div>
 
           <div data-pdf-page-block className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {([["Sub Group 1", subGroupCharts.sub1, 4], ["Sub Group 2", subGroupCharts.sub2, 6], ["Sub Group 3", subGroupCharts.sub3, 1]] as const).map(([label, g, accent]) => (
+            {([["Business", subGroupCharts.sub1, 4], ["Product Group", subGroupCharts.sub2, 6], ["Location", subGroupCharts.sub3, 1]] as const).map(([label, g, accent]) => (
               <div key={label} className="min-w-0">
                 <Panel title={`Sales by ${label}`} accent={accent}>
                   {g.groups.length ? <OrderBookSubGroupChart groups={g.groups} divisions={g.divisions} groupLabel={label} /> : <p className="py-8 text-center text-xs text-muted-foreground">No {label} data from SAP yet</p>}

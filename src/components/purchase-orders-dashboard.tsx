@@ -123,8 +123,8 @@ export function PurchaseOrdersDashboard({ rows }: { rows: PoRow[] }) {
 
     <Card tint="sky" title="Main Group" sub="₹ Cr">{gChart(mainGroups, "Main Group")}</Card>
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-      <Card tint="teal" title="Sub Group 1" sub="₹ Cr">{gChart(sub1s, "Sub Group 1")}</Card>
-      <Card tint="violet" title="Sub Group 2" sub="₹ Cr">{gChart(sub2s, "Sub Group 2")}</Card>
+      <Card tint="teal" title="Business" sub="₹ Cr">{gChart(sub1s, "Business")}</Card>
+      <Card tint="violet" title="Product Group" sub="₹ Cr">{gChart(sub2s, "Product Group")}</Card>
     </div>
     <Card tint="copper" title="Plant Analytics" sub="Top 12">
       <PlantColumns data={plants} />
@@ -152,7 +152,7 @@ function DetailsTable({ rows }: { rows: PoRow[] }) {
     .sort((a, b) => b.poDate.localeCompare(a.poDate) || a.poNo.localeCompare(b.poNo)), [rows, s]);
   const pages = Math.max(1, Math.ceil(list.length / size));
   const p = Math.min(page, pages - 1);
-  const heads = ["PO Date", "PO No", "Item", "Delivery Date", "Days", "Document Type", "Vendor", "Plant", "Plant Short Name", "SLoc", "Main Group", "Sub Group 1", "Sub Group 2", "Division", "Material", "Qty", "UOM", "Net Price", "Currency", "Net Order Val (₹)"];
+  const heads = ["PO Date", "PO No", "Item", "Delivery Date", "Days", "Document Type", "Vendor", "Plant", "Plant Short Name", "SLoc", "Main Group", "Business", "Product Group", "Division", "Material", "Qty", "UOM", "Net Price", "Currency", "Net Order Val (₹)"];
   const numeric = new Set(["Days", "Qty", "Net Price", "Net Order Val (₹)"]);
   const t = poTotals(list);
   const c2 = inr2;
