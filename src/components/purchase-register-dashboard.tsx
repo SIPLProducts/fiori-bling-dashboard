@@ -19,7 +19,7 @@ const COLORS = ["#1f6fd1", "#0f9d8a", "#2e8b57", "#e08a1e", "#8e44ad", "#d64550"
 const TYPE_COLOR: Record<PurchaseType, number> = { Domestic: 0, Imported: 3, Service: 4 };
 const fmt = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const CARD_TINT: Record<string, Tint> = { "Purchase Trend": "sky", "Purchase by Type": "peach", "Top Materials": "steel", "Top Vendors": "rose", "Material Group": "teal", "Material Group Summary": "violet", "Monthly Expenditure": "amber", "Quarterly Comparison": "mint", "Plant Analytics": "copper", "Main Group": "teal", "Business": "violet", "Product Group": "amber", "Location": "mint" };
+const CARD_TINT: Record<string, Tint> = { "Purchase Trend": "sky", "Purchase by Type": "peach", "Top Materials": "steel", "Top Vendors": "rose", "Material Group": "teal", "Material Group Summary": "violet", "Monthly purchase value": "amber", "Quarterly Comparison": "mint", "Plant Analytics": "copper", "Main Group": "teal", "Business": "violet", "Product Group": "amber", "Location": "mint" };
 function Card({ title, sub, children, className = "" }: { title: string; sub?: ReactNode; children: ReactNode; className?: string }) {
   const tint = TINTS[CARD_TINT[title] ?? "neutral"];
   return <section className={`flex min-w-0 flex-col rounded-xl border p-2 ${className}`} style={tint}>
@@ -183,7 +183,7 @@ export function PurchaseRegisterDashboard({ rows, prevYearRows, years, year, onY
     </div>
 
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-      <Card title="Monthly Expenditure"><ResponsiveContainer width="100%" height={180}><BarChart data={monthlyData} margin={{ top: 8, left: -16, right: 4, bottom: 0 }}>{grad(`${id}m`)}
+      <Card title="Monthly purchase value"><ResponsiveContainer width="100%" height={180}><BarChart data={monthlyData} margin={{ top: 8, left: -16, right: 4, bottom: 0 }}>{grad(`${id}m`)}
         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="month" tick={{ fontSize: 9 }} /><YAxis tick={{ fontSize: 9 }} /><Tooltip /><Legend wrapperStyle={{ fontSize: 10 }} />
         {types.map((t) => <Bar key={t} dataKey={t} stackId="m" fill={`url(#${id}m-${TYPE_COLOR[t]})`} />)}
       </BarChart></ResponsiveContainer></Card>
