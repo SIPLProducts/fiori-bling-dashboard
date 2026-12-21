@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Bar, BarChart, Cell, CartesianGrid, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { GroupDivisionSummary } from "@/lib/open-orders-groups";
+import { groupBarLabel } from "@/lib/group-bar-label";
 
 const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--quick-view-violet)", "var(--kpi-6)", "var(--success)", "var(--warning)", "var(--primary)"];
 const cr = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -46,7 +47,7 @@ export function OrderBookSubGroupChart({ groups, divisions, pdf = false, groupLa
           <Tooltip content={<SubTooltip unit={sit ? "SIT invoices" : "orders"} colors={colors} label={groupLabel} />} cursor={{ fill: "var(--muted)" }} />
           {used.map((d, i) => <Bar key={d} dataKey={d} name={d} stackId="div" fill={`url(#${id}-${i})`} maxBarSize={32} isAnimationActive={!pdf} {...(i === used.length - 1 ? { radius: [4, 4, 0, 0] as [number, number, number, number] } : {})}>
             {used.length === 1 ? rows.map((_, j) => <Cell key={j} fill={`url(#${id}-b${j})`} />) : null}
-            {i === used.length - 1 ? <LabelList dataKey="total" position="top" formatter={(v: number) => Number(v).toFixed(2)} fontSize={9} fill="var(--foreground)" /> : null}
+            {i === used.length - 1 ? <LabelList dataKey="total" position="top" formatter={(v: number) => groupBarLabel(Number(v))} fontSize={9} fill="var(--foreground)" /> : null}
           </Bar>)}
         </BarChart>
       </ResponsiveContainer>

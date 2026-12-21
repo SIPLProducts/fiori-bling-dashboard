@@ -9,6 +9,8 @@
 - [x] Make TBN chart value labels responsive, suppress zero-label clutter, and prevent collisions in dense small-screen charts.
 # Roadmap
 
+- [x] Round only Main Group / Business / Product Group / Location bar-top labels to integers with .50 up; seven tests pass, SIT/Dispatches screen labels verified, SIT tooltip retains 14.70 while bar shows 15, fresh five-page PDF verified. Net Sales runtime check unavailable because screen remained loading; source updated with crore conversion.
+
 - [x] Build the reference-matched Cash Flow sample dashboard; verified Financial Accounting navigation, filters, monthly/quarterly charts, history, table search/pagination, complete 12-row filtered Excel, light/dark layouts at 1280/951/768/390px, six passing calculation tests and clean preview.
 
 - [x] Added filtered LD Status Y/N fourth desktop chart and separate PDF block; all-active launchpad totals without FY caption. Verified 951/1280/768/390px without overflow, 1,174 lines/₹279.53 Cr, 18 passing tests, fresh five-page PDF, and clean preview.

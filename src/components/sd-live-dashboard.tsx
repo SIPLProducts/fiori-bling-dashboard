@@ -3,6 +3,7 @@ import { RadiantDefs, radiantFill } from "@/components/radiant-defs";
 import { radiantBar } from "@/lib/radiant";
 import { OrderBookSubGroupChart } from "./order-book-subgroup-chart";
 import { summarizeGroupsByDivision } from "@/lib/open-orders-groups";
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { industryTotals, segmentTotals, segmentNameMap } from "@/lib/industry-name";
 import { SyncNowButton } from "@/components/sync-now-button";
 import { datedFileName } from "@/lib/format";
@@ -1381,7 +1382,7 @@ function MainGroupBars({
         style={{ cursor: selected ? "default" : "pointer" }}
         onClick={() => item && drill(item.name)}
       >
-        {compact(Number(value ?? 0))}
+        {groupBarLabel(Number(value ?? 0) / 1e7)}
       </text>
     );
   };
