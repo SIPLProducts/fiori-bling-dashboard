@@ -407,6 +407,13 @@
       "when": 1797852331201,
       "tag": "0057_user_table_access",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797856059917,
+      "tag": "0058_fix_new_user_default_role_key",
+      "breakpoints": true
     }
   ]
 }
