@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { usePlantNames } from "@/hooks/use-plant-names";
 import { fullInr, inr2 } from "@/lib/format";
 import { plantShort } from "@/lib/plant-names";
@@ -69,7 +70,7 @@ export function PlantColumns({ data, onSelect }: { data: { name: string; value: 
     <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" interval={0} tick={{ fontSize: 10, fill: "var(--foreground)", fontWeight: 600 }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} />
     <Tooltip formatter={(v: number) => v.toFixed(2)} />
     <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={40} stroke="rgba(255,255,255,0.5)" strokeWidth={1} cursor={onSelect ? "pointer" : "default"} onClick={(d) => { const n = (d as { name?: string })?.name; if (n && onSelect) onSelect(n); }}>{data.map((_, i) => <Cell key={i} fill={`url(#${id}-${i % COLORS.length})`} />)}
-      <LabelList dataKey="value" position="top" formatter={(v: number) => v.toFixed(2)} style={{ fontSize: 10, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
+      <LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 10, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
   </BarChart></ResponsiveContainer></div>;
 }
 

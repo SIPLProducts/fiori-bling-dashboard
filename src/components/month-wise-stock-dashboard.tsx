@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { usePlantNames } from "@/hooks/use-plant-names";
 import { useMemo, useState } from "react";
 import { plantShort } from "@/lib/plant-names";
@@ -77,7 +78,7 @@ export function MonthWiseStockDashboard({ rows }: { rows: StockRow[] }) {
       <Card tint="teal" title="Month Wise Inventory" sub={`${months && months.length !== periods.length ? `${months.length} month(s)` : "All months"} · CB Val · ₹ Cr`}><div className="h-64"><ResponsiveContainer><ComposedChart data={monthly} margin={{ top: 18, left: 10, right: 8 }}>
         <defs>{Array.from({ length: 10 }, (_, i) => <linearGradient key={i} id={`mws-g${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={radiantColor(i)} /><stop offset="100%" stopColor={radiantColor(i)} stopOpacity={0.45} /></linearGradient>)}</defs><CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--foreground)", fontWeight: 600 }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} tickFormatter={(v: number) => (v / 1e7).toFixed(0)} />
         <Tooltip formatter={(v: number) => crv(v)} />
-        <Bar dataKey="value" name="CB Val" radius={[6, 6, 0, 0]} maxBarSize={44}>{monthly.map((_, i) => <Cell key={i} fill={`url(#mws-g${i % 10})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => crv(v)} style={{ fontSize: 9, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
+        <Bar dataKey="value" name="CB Val" radius={[6, 6, 0, 0]} maxBarSize={44}>{monthly.map((_, i) => <Cell key={i} fill={`url(#mws-g${i % 10})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v / 1e7)} style={{ fontSize: 9, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
       </ComposedChart></ResponsiveContainer></div></Card>
     </div>
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
@@ -85,7 +86,7 @@ export function MonthWiseStockDashboard({ rows }: { rows: StockRow[] }) {
         <defs>{cmp.months.map((_, i) => <linearGradient key={i} id={`mws-c${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={radiantColor(i * 3)} /><stop offset="100%" stopColor={radiantColor(i * 3)} stopOpacity={0.45} /></linearGradient>)}</defs>
         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" interval={0} tick={{ fontSize: 10, fill: "var(--foreground)", fontWeight: 600 }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} tickFormatter={(v: number) => (v / 1e7).toFixed(0)} />
         <Tooltip formatter={(v: number) => crv(v)} /><Legend wrapperStyle={{ fontSize: 11 }} />
-        {cmp.months.map((p, i) => <Bar key={p} dataKey={p} name={pl(p)} fill={`url(#mws-c${i})`} radius={[4, 4, 0, 0]} maxBarSize={28}><LabelList dataKey={p} position="top" formatter={(v: number) => crv(v)} style={{ fontSize: 8, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>)}
+        {cmp.months.map((p, i) => <Bar key={p} dataKey={p} name={pl(p)} fill={`url(#mws-c${i})`} radius={[4, 4, 0, 0]} maxBarSize={28}><LabelList dataKey={p} position="top" formatter={(v: number) => groupBarLabel(v / 1e7)} style={{ fontSize: 8, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>)}
       </ComposedChart></ResponsiveContainer></div> : <p className="py-8 text-center text-xs text-muted-foreground">No data</p>}</Card>
       <Card tint="sky" title="Top 10 Types" sub={`${sub} · ₹ Cr`}><BarList data={tw.top} fmt={crv} />{tw.others.length ? <button type="button" data-pdf-exclude onClick={() => setShowOthers(true)} className="mt-2 w-full rounded-md border border-border px-2 py-1 text-left text-[11px] font-semibold text-primary hover:bg-muted">Others ({tw.others.length}) · ₹ {crv(tw.others.reduce((a, o) => a + o.value, 0))} Cr — view</button> : null}</Card>
       <Dialog open={showOthers} onOpenChange={setShowOthers}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>Other Types (₹ Cr)</DialogTitle></DialogHeader><BarList data={tw.others} fmt={crv} /></DialogContent></Dialog>
@@ -96,7 +97,7 @@ export function MonthWiseStockDashboard({ rows }: { rows: StockRow[] }) {
         <defs>{Array.from({ length: 15 }, (_, i) => <linearGradient key={i} id={`mws-p${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={radiantColor(i)} /><stop offset="100%" stopColor={radiantColor(i)} stopOpacity={0.45} /></linearGradient>)}</defs>
         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" height={60} tick={{ fontSize: 10, fill: "var(--foreground)", fontWeight: 600 }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} tickFormatter={(v: number) => (v / 1e7).toFixed(0)} />
         <Tooltip formatter={(v: number) => crv(v)} />
-        <Bar dataKey="value" name="CB Val" radius={[6, 6, 0, 0]} maxBarSize={44}>{sumBy(cur, (r) => r.sub3 || r.plant).slice(0, 15).map((_, i) => <Cell key={i} fill={`url(#mws-p${i})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => crv(v)} style={{ fontSize: 9, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
+        <Bar dataKey="value" name="CB Val" radius={[6, 6, 0, 0]} maxBarSize={44}>{sumBy(cur, (r) => r.sub3 || r.plant).slice(0, 15).map((_, i) => <Cell key={i} fill={`url(#mws-p${i})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v / 1e7)} style={{ fontSize: 9, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
       </ComposedChart></ResponsiveContainer></div></Card></div>
       <div className="lg:col-span-4"><Card tint="violet" title="Top 10 Materials" sub={`${sub} · ₹ Cr`}>{mq.isLoading ? <p className="py-8 text-center text-xs text-muted-foreground">Loading materials…</p> : <BarList data={sumBy(matsCur, (r) => r.materialName || r.material).slice(0, 10)} fmt={crv} />}</Card></div>
     </div>

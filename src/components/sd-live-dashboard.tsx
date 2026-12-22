@@ -116,6 +116,14 @@ const INR_EXACT = (value: number) =>
 
 const NUM = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
+function compactBarLabel(value: number) {
+  const abs = Math.abs(value);
+  if (abs >= 1e7) return groupBarLabel(value / 1e7);
+  if (abs >= 1e5) return `${groupBarLabel(value / 1e5)}\u00A0L`;
+  if (abs >= 1e3) return `${groupBarLabel(value / 1e3)}\u00A0K`;
+  return groupBarLabel(value);
+}
+
 function compact(value: number) {
   const abs = Math.abs(value);
   if (abs >= 1e7) return (value / 1e7).toFixed(2);
@@ -603,7 +611,7 @@ export function QuarterCard({ summary, tone, active, compact = false, gradient =
                   <LabelList
                     dataKey={item.key}
                     position="top"
-                    formatter={(value: number) => value === 0 ? "" : value.toLocaleString("en-IN", { minimumFractionDigits: isMobile ? 0 : 2, maximumFractionDigits: isMobile ? 1 : 2 })}
+                    formatter={(value: number) => value === 0 ? "" : groupBarLabel(value)}
                     fontSize={compact || isMobile ? 7 : 9}
                     fill="var(--chart-label-strong)"
                   />
@@ -1213,7 +1221,7 @@ function BsarkBars({ items, unassigned }: { items: NamedTotal[]; unassigned: num
               {items.map((item, index) => (
                 <Cell key={item.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
               ))}
-              <LabelList dataKey="value" position="top" formatter={(value: number) => compact(value)} fontSize={10} fill="var(--chart-label-strong)" />
+              <LabelList dataKey="value" position="top" formatter={(value: number) => compactBarLabel(value)} fontSize={10} fill="var(--chart-label-strong)" />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -2995,7 +3003,7 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
                         dataKey="value"
                         position="top"
                         style={{ fontSize: 10, fill: "var(--chart-label-strong)" }}
-                        formatter={(v: number) => compact(v)}
+                        formatter={(v: number) => compactBarLabel(v)}
                       />
                     </Bar>
                     <Line

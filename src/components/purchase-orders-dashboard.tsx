@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { usePlantNames } from "@/hooks/use-plant-names";
 import { fullInr, inr2 } from "@/lib/format";
 import { plantShort } from "@/lib/plant-names";
@@ -97,7 +98,7 @@ export function PurchaseOrdersDashboard({ rows }: { rows: PoRow[] }) {
       <Card tint="teal" title="Purchase Trend" sub="Monthly"><div className="h-56"><ResponsiveContainer><ComposedChart data={monthly} margin={{ top: 16, left: -16, right: 4 }}>
         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--foreground)", fontWeight: 600 }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} />
         <Tooltip formatter={(v: number) => v.toFixed(2)} />
-        <Bar dataKey="value" name="PO Val" fill="#1f6fd1" radius={[6, 6, 0, 0]} maxBarSize={40}><LabelList dataKey="value" position="top" formatter={(v: number) => v.toFixed(2)} style={{ fontSize: 10, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
+        <Bar dataKey="value" name="PO Val" fill="#1f6fd1" radius={[6, 6, 0, 0]} maxBarSize={40}><LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 10, fontWeight: 700, fill: "var(--foreground)" }} /></Bar>
       </ComposedChart></ResponsiveContainer></div></Card>
       <Card tint="sky" title="Document Type"><Donut data={types} colors={types.map((d) => PO_GROUP_COLORS[d.name] ?? "#64748b")} heads={["Type", "Val", "%"]} /></Card>
     </div>
@@ -117,8 +118,8 @@ export function PurchaseOrdersDashboard({ rows }: { rows: PoRow[] }) {
         <div className="h-56"><ResponsiveContainer><BarChart data={qData} margin={{ top: 16, left: -16, right: 4 }}>
           <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--foreground)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--foreground)" }} />
           <Tooltip formatter={(v: number) => v.toFixed(2)} /><Legend wrapperStyle={{ fontSize: 10 }} />
-          <Bar dataKey="current" name={`FY${String(qc.fy).slice(2)}`} fill="#1f6fd1" radius={[4, 4, 0, 0]} maxBarSize={26}><LabelList dataKey="current" position="top" formatter={(v: number) => v.toFixed(2)} style={{ fontSize: 9, fill: "var(--foreground)" }} /></Bar>
-          <Bar dataKey="previous" name={`FY${String(qc.fy - 1).slice(2)}`} fill="#8e44ad" radius={[4, 4, 0, 0]} maxBarSize={26}><LabelList dataKey="previous" position="top" formatter={(v: number) => v.toFixed(2)} style={{ fontSize: 9, fill: "var(--foreground)" }} /></Bar>
+          <Bar dataKey="current" name={`FY${String(qc.fy).slice(2)}`} fill="#1f6fd1" radius={[4, 4, 0, 0]} maxBarSize={26}><LabelList dataKey="current" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 9, fill: "var(--foreground)" }} /></Bar>
+          <Bar dataKey="previous" name={`FY${String(qc.fy - 1).slice(2)}`} fill="#8e44ad" radius={[4, 4, 0, 0]} maxBarSize={26}><LabelList dataKey="previous" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 9, fill: "var(--foreground)" }} /></Bar>
         </BarChart></ResponsiveContainer></div></Card>
     </div>
 

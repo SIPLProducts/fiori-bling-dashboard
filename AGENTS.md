@@ -55,3 +55,5 @@
 - Detailed tables/Excel show plant code plus a "Plant Short Name" column via plantShort() (row's own short name, else the plant_short_names RPC lookup loaded by usePlantNames), so every screen labels plants the same way.
 
 - Profit Center Wise Sales reuses the stable Net Sales dataset, resolving material PCs only after original-PC access scoping; keep source access keys separate from display grouping to avoid widening permissions.
+
+- Load shared active Net Sales rows with eight disjoint complete id-cursor streams backed by the partial active-id index, then sort by posting date/id in memory; this avoids deep offsets and per-page sorts without changing access or snapshot checks.

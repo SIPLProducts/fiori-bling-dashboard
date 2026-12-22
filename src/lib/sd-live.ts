@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { loadSalesCursorPages, type SalesCursor } from "./sales-cursor-pages";
 
 /** One document line from zfisales_detail, client-safe. */
 export type SdLine = {
@@ -150,14 +151,17 @@ async function readActiveMarker(): Promise<SdDatasetMarker> {
   };
 }
 
-async function fetchPage(from: number): Promise<Row[]> {
-  const { data, error } = await supabase
+async function fetchCursorPage(cursor: SalesCursor | null, lower?: string, upper?: string): Promise<Row[]> {
+  let query = supabase
     .from("zfisales_detail")
     .select(`id, ${COLUMNS}`)
     .eq("is_active_snapshot", true)
-    .order("posting_date", { ascending: true })
     .order("id", { ascending: true })
-    .range(from, from + PAGE - 1);
+    .limit(PAGE);
+  if (cursor) query = query.gt("id", cursor.id);
+  else if (lower) query = query.gte("id", lower);
+  if (upper) query = query.lt("id", upper);
+  const { data, error } = await query;
   if (error) throw error;
   return (data ?? []) as unknown as Row[];
 }
@@ -165,10 +169,31 @@ async function fetchPage(from: number): Promise<Row[]> {
 /** Live posting lines straight from the sales table, paged in parallel. */
 export async function fetchSdLines(): Promise<SdLine[]> {
   const rows: SdLine[] = [];
-  const loadedRows = await loadConsistentPagedRows({
-    readMarker: readActiveMarker,
-    readPage: fetchPage,
-    rowKey: (row) => s(row["id"]),
+  // Disjoint UUID ranges keep requests bounded and parallel without deep offsets.
+  const bounds = Array.from({ length: 8 }, (_, i) => `${(i * 2).toString(16)}0000000-0000-0000-0000-000000000000`);
+  let cursors: (SalesCursor | null)[] = bounds.map(() => null);
+  let done = bounds.map(() => false);
+  const loadedRows = await loadSalesCursorPages({
+    readMarker: async () => {
+      const marker = await readActiveMarker();
+      cursors = bounds.map(() => null);
+      done = bounds.map(() => false);
+      return marker;
+    },
+    readPage: async () => (await Promise.all(bounds.map(async (lower, i) => {
+      if (done[i]) return [];
+      const page = await fetchCursorPage(cursors[i] ?? null, lower, bounds[i + 1]);
+      const last = page[page.length - 1];
+      if (last) cursors[i] = { id: s(last["id"]), date: last["posting_date"] == null ? null : s(last["posting_date"]) };
+      else done[i] = true;
+      return page;
+    }))).flat(),
+    cursorOf: (row) => ({ date: row["posting_date"] == null ? null : s(row["posting_date"]), id: s(row["id"]) }),
+  });
+  // Keep chronological report order without sorting large database rows per page.
+  loadedRows.sort((a, b) => {
+    const ad = s(a["posting_date"]), bd = s(b["posting_date"]);
+    return (!ad && bd ? 1 : ad && !bd ? -1 : ad.localeCompare(bd)) || s(a["id"]).localeCompare(s(b["id"]));
   });
 
   for (const r of loadedRows) {

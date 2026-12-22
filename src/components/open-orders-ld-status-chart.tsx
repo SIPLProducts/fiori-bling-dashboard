@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { useId } from 'react';
 import { useOrderWording } from './order-wording';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -24,7 +25,7 @@ export function OpenOrdersLdStatusChart({ data, pdf = false }: { data: ReturnTyp
         }} />
         <Bar dataKey="value" name={w.value} maxBarSize={48} radius={[4, 4, 0, 0]} isAnimationActive={false}>
           {data.map(row => <Cell key={row.status} fill={`url(#${gradient}-${row.status})`} />)}
-          <LabelList dataKey="value" position="top" formatter={(value: number) => value.toFixed(2)} className="fill-foreground text-[11px]" />
+          <LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} className="fill-foreground text-[11px]" />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

@@ -421,6 +421,20 @@
       "when": 1797919780985,
       "tag": "0059_profit_center_wise_sales",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797935567888,
+      "tag": "0060_sales_active_ordered_paging_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797935847941,
+      "tag": "0061_sales_active_id_cursor_index",
+      "breakpoints": true
     }
   ]
 }

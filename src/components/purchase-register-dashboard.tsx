@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { usePlantNames } from "@/hooks/use-plant-names";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { plantShort } from "@/lib/plant-names";
@@ -48,7 +49,7 @@ function Columns({ data, height = 170 }: { data: { name: string; value: number }
     <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
     <XAxis dataKey="name" interval={0} height={30} tick={({ x, y, payload }: { x: number; y: number; payload: { value: string } }) => { const [a, b] = String(payload.value).split("\n"); return <text x={x} y={y + 10} textAnchor="middle" fontSize={9} fill="var(--foreground)"><tspan x={x} fontWeight={600}>{a}</tspan>{b ? <tspan x={x} dy={11} fill="var(--muted-foreground)">{b}</tspan> : null}</text>; }} /><YAxis tick={{ fontSize: 9 }} /><Tooltip formatter={(v: number) => `₹ ${fmt(v)}`} />
     <Bar dataKey="value" radius={[3, 3, 0, 0]} maxBarSize={28}>{data.map((_, i) => <Cell key={i} fill={`url(#${id}-${i % COLORS.length})`} />)}
-      <LabelList dataKey="value" position="top" formatter={(v: number) => Math.round(v)} style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
+      <LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
   </BarChart></ResponsiveContainer>;
 }
 
@@ -191,8 +192,8 @@ export function PurchaseRegisterDashboard({ rows, prevYearRows, years, year, onY
       <Card title="Quarterly Comparison" sub={<span>{curL} vs {prevL} · <b className={yoy < 0 ? "text-destructive" : "text-success"}>{yoy < 0 ? "▼" : "▲"} {Math.abs(yoy)}% YoY</b></span>}>
         <ResponsiveContainer width="100%" height={180}><BarChart data={qData} margin={{ top: 16, left: -16, right: 4, bottom: 0 }}>{grad(`${id}q`)}
           <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 9 }} /><YAxis tick={{ fontSize: 9 }} /><Tooltip formatter={(v: number) => `₹ ${fmt(v)}`} /><Legend wrapperStyle={{ fontSize: 10 }} />
-          <Bar dataKey="current" name={curL} fill={`url(#${id}q-0)`} radius={[3, 3, 0, 0]} maxBarSize={26}><LabelList dataKey="current" position="top" style={{ fontSize: 8, fill: "var(--primary)" }} /></Bar>
-          <Bar dataKey="previous" name={prevL} fill={`url(#${id}q-3)`} radius={[3, 3, 0, 0]} maxBarSize={26}><LabelList dataKey="previous" position="top" style={{ fontSize: 8, fill: "var(--muted-foreground)" }} /></Bar>
+          <Bar dataKey="current" name={curL} fill={`url(#${id}q-0)`} radius={[3, 3, 0, 0]} maxBarSize={26}><LabelList dataKey="current" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 8, fill: "var(--primary)" }} /></Bar>
+          <Bar dataKey="previous" name={prevL} fill={`url(#${id}q-3)`} radius={[3, 3, 0, 0]} maxBarSize={26}><LabelList dataKey="previous" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 8, fill: "var(--muted-foreground)" }} /></Bar>
         </BarChart></ResponsiveContainer></Card>
     </div>
 

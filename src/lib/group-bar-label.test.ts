@@ -10,6 +10,13 @@ describe("group bar-top rounding", () => {
     [0, "0"],
     [0.49, "0"],
     [0.50, "1"],
+    [142.49, "142"],
+    [142.50, "143"],
+    [142.99, "143"],
+    [180.96, "181"],
+    [251.51, "252"],
+    [-14.70, "-15"],
+    [1000.50, "1,001"],
   ])("shows %s as %s without decimals", (value, label) => {
     expect(groupBarLabel(value)).toBe(label);
   });

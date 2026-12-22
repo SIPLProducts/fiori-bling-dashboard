@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { useId } from "react";
 import { useOrderWording } from "./order-wording";
 import { OrderChartGradients, ORDER_CHART_COLORS } from "./order-chart-presentation";
@@ -35,7 +36,7 @@ export function OpenOrdersGroupChart({ data, color, pdf = false }: { data: Group
         <XAxis dataKey="name" interval={0} height={70} tickLine={false} tick={({ x, y, payload }) => { const s = String(payload.value); return <g transform={`translate(${x},${y})`}><title>{s}</title><text transform="translate(0,8) rotate(-40)" textAnchor="end" fontSize={10} fill="var(--foreground)">{s.length > 14 ? `${s.slice(0, 14)}…` : s}</text></g>; }} />
         <YAxis tickFormatter={(v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} width={44} tick={{ fontSize: 9, fill: "var(--muted-foreground)" }} />
         <Tooltip content={<GroupTooltip />} cursor={{ fill: "var(--muted)" }} />
-        <Bar dataKey="value" fill={`url(#${id})`} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={!pdf}>{multicolor ? rows.map((row, index) => <Cell key={row.name} fill={`url(#${id}-m-${index % ORDER_CHART_COLORS.length})`} />) : null}<LabelList dataKey="value" position="top" formatter={(v: number) => v.toFixed(2)} fontSize={9} fill="var(--foreground)" /></Bar>
+        <Bar dataKey="value" fill={`url(#${id})`} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={!pdf}>{multicolor ? rows.map((row, index) => <Cell key={row.name} fill={`url(#${id}-m-${index % ORDER_CHART_COLORS.length})`} />) : null}<LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} fontSize={9} fill="var(--foreground)" /></Bar>
       </BarChart>
     </ResponsiveContainer>
     </div>

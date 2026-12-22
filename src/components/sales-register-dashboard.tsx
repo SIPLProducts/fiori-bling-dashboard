@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { usePlantNames } from "@/hooks/use-plant-names";
 import { fullInr } from "@/lib/format";
 import { plantShort } from "@/lib/plant-names";
@@ -55,7 +56,7 @@ function PlantColumns({ data }: { data: { name: string; value: number }[] }) {
     <YAxis tick={{ fontSize: 9 }} /><Tooltip formatter={(v: number) => `₹ ${v} Cr`} />
     <Bar dataKey="value" radius={[3, 3, 0, 0]} maxBarSize={28}>
       {data.map((_, i) => <Cell key={i} fill={`url(#${id}-${i % COLORS.length})`} />)}
-      <LabelList dataKey="value" position="top" style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
+      <LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
   </BarChart></ResponsiveContainer>;
 }
 
@@ -135,7 +136,7 @@ export function SalesRegisterDashboard({ rows: rawRows = [], range }: { rows?: S
         {grad("sr-trend")}<CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
         <XAxis dataKey="name" tick={{ fontSize: 9 }} /><YAxis tick={{ fontSize: 9 }} /><Tooltip formatter={(v: number) => [`₹ ${v} Cr`, "Net Value"]} />
         <Bar dataKey="net" name="Net Value" radius={[3, 3, 0, 0]} maxBarSize={32}>{trend.points.map((_, i) => <Cell key={i} fill={`url(#sr-trend-${i % COLORS.length})`} />)}
-          <LabelList dataKey="net" position="top" style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
+          <LabelList dataKey="net" position="top" formatter={(v: number) => groupBarLabel(v)} style={{ fontSize: 9, fill: "var(--primary)" }} /></Bar>
       </BarChart></ResponsiveContainer> : <Empty />}</Card>
       <Card title="Tax Breakdown">{a.tax.length ? <ResponsiveContainer width="100%" height={150}><BarChart data={a.tax.map((t) => ({ week: t.week, cgst: cr(t.cgst), sgst: cr(t.sgst), igst: cr(t.igst)}))}>
         {grad("sr-tax")}<XAxis dataKey="week" tick={{ fontSize: 9 }} /><YAxis tick={{ fontSize: 9 }} /><Tooltip /><Legend wrapperStyle={{ fontSize: 10 }} />

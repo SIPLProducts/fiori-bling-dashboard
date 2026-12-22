@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { useId, useMemo } from "react";
 import { Bar, BarChart, Cell, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { PlantPending } from "@/lib/open-sales-orders-plants";
@@ -56,7 +57,7 @@ export function PlantPendingChart({ plants, loading, pdf = false }: { plants: Pl
             }} />
             <Bar yAxisId="value" dataKey="value" name="Pending Value (₹ Cr)" fill="var(--chart-1)" barSize={barWidth} minPointSize={2} radius={[2, 2, 0, 0]} isAnimationActive={false}>
               {plants.map((plant, index) => <Cell key={plant.code} fill={`url(#${gradient}-${index % ORDER_CHART_COLORS.length})`} />)}
-              <LabelList dataKey="value" position="top" angle={slotWidth < 30 ? -45 : 0} offset={6} formatter={(n: number) => n.toFixed(2)} className="fill-chart-1 text-[10px] font-medium" />
+              <LabelList dataKey="value" position="top" angle={slotWidth < 30 ? -45 : 0} offset={6} formatter={(v: number) => groupBarLabel(v)} className="fill-chart-1 text-[10px] font-medium" />
             </Bar>
           </BarChart>
         </ResponsiveContainer></div>

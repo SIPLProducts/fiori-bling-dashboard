@@ -1,3 +1,4 @@
+import { groupBarLabel } from "@/lib/group-bar-label";
 import { useId } from "react";
 import { Bar, BarChart, Cell, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { OrderChartGradients, ORDER_CHART_COLORS } from "./order-chart-presentation";
@@ -31,8 +32,8 @@ export function OrderBookMonthChart({ data, pdf = false, sit = false }: { data: 
           <XAxis dataKey="name" interval={0} height={50} tickLine={false} tick={{ fontSize: 9, angle: -35, textAnchor: "end", fill: "var(--foreground)" } as never} />
           <YAxis width={40} tick={{ fontSize: 9, fill: "var(--muted-foreground)" }} tickFormatter={(v: number) => v.toFixed(0)} />
           <Tooltip content={<MonthTooltip sit={sit} divisions={divisions} />} cursor={{ fill: "var(--muted)" }} />
-          {sit ? divisions.map((d, i) => <Bar key={d} dataKey={`d${i}`} stackId="div" fill={`url(#${id}-m-${i % ORDER_CHART_COLORS.length})`} maxBarSize={26} radius={i === divisions.length - 1 ? [4, 4, 0, 0] : 0} isAnimationActive={!pdf}>{i === divisions.length - 1 ? <LabelList dataKey="value" position="top" formatter={(v: number) => v.toFixed(1)} fontSize={9} fill="var(--foreground)" /> : null}</Bar>)
-            : <Bar dataKey="value" fill={`url(#${id})`} radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={!pdf}>{data.map((row, index) => <Cell key={row.key} fill={`url(#${id}-m-${index % ORDER_CHART_COLORS.length})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => v.toFixed(1)} fontSize={9} fill="var(--foreground)" /></Bar>}
+          {sit ? divisions.map((d, i) => <Bar key={d} dataKey={`d${i}`} stackId="div" fill={`url(#${id}-m-${i % ORDER_CHART_COLORS.length})`} maxBarSize={26} radius={i === divisions.length - 1 ? [4, 4, 0, 0] : 0} isAnimationActive={!pdf}>{i === divisions.length - 1 ? <LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} fontSize={9} fill="var(--foreground)" /> : null}</Bar>)
+            : <Bar dataKey="value" fill={`url(#${id})`} radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={!pdf}>{data.map((row, index) => <Cell key={row.key} fill={`url(#${id}-m-${index % ORDER_CHART_COLORS.length})`} />)}<LabelList dataKey="value" position="top" formatter={(v: number) => groupBarLabel(v)} fontSize={9} fill="var(--foreground)" /></Bar>}
         </BarChart>
       </ResponsiveContainer>
     </div>
