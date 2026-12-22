@@ -22,6 +22,15 @@ export type PcCategory = {
   total: number;
   pcs: { code: string; name: string; value: number; count: number }[];
 };
+/** Card-only visibility: never change source rows or full-data totals. */
+export function visiblePcCategories(groups: readonly PcCategory[]): PcCategory[] {
+  const named = (name: string) => Boolean(name.trim()) && name.trim().toLowerCase() !== "unassigned";
+  return groups.flatMap((group) => {
+    if (!named(group.name)) return [];
+    const pcs = group.pcs.filter((pc) => named(pc.name));
+    return pcs.length ? [{ ...group, pcs }] : [];
+  });
+}
 export function pcCategoryValue(row: SdLine, key: PcCategoryKey): string {
   if (key === "postingDate") return row.postingDate.slice(0, 7);
   if (key === "industryName") return row.industryText || row.industryName || "";

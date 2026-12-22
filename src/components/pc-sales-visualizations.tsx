@@ -17,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/t
 import {
   pcCategorySales,
   pcQuarterCategories,
+  visiblePcCategories,
   type PcCategory,
   type PcCategoryKey,
 } from "@/lib/pc-category-sales";
@@ -41,10 +42,10 @@ export function PcSalesVisualizations({
   pdf: boolean;
   onSelect: (s: PcCategorySelection) => void;
 }) {
-  const pcs = useMemo(() => pcCategorySales(rows, "profitCtr"), [rows]);
+  const pcs = useMemo(() => visiblePcCategories(pcCategorySales(rows, "profitCtr")), [rows]);
   const colors = new Map(pcs.map((p, i) => [p.key, radiantColor(i)]));
   const quarters = useMemo(() => pcQuarterCategories(rows), [rows]);
-  const groups = (key: PcCategoryKey) => pcCategorySales(rows, key);
+  const groups = (key: PcCategoryKey) => visiblePcCategories(pcCategorySales(rows, key));
   const breakdown = (
     items: PcCategory[],
     category: PcCategoryKey,
@@ -166,7 +167,7 @@ export function PcSalesVisualizations({
           )}
           {!items.length && (
             <p className="py-6 text-center text-xs text-muted-foreground">
-              No data for selected filters
+              No named entries for selected filters
             </p>
           )}
         </div>
@@ -195,7 +196,9 @@ export function PcSalesVisualizations({
       ]),
     ),
   }));
-  const chart = (points: typeof trend, bars: boolean) => (
+  const chart = (points: typeof trend, bars: boolean) => !series.length ? (
+    <p className="py-6 text-center text-xs text-muted-foreground">No named entries for selected filters</p>
+  ) : (
     <>
       <div className="h-72 min-w-0">
         <ResponsiveContainer width="100%" height="100%">
@@ -289,7 +292,7 @@ export function PcSalesVisualizations({
         {card("Top 10 Customers", "customer", "Customer Name")}
         {quarters.map((q) => (
           <Panel key={q.key} title={q.label}>
-            {breakdown(q.customers, "customer", "Customer Name", q.quarter, q.fy)}
+            {breakdown(visiblePcCategories(pcCategorySales(q.rows, "customer")).slice(0, 10), "customer", "Customer Name", q.quarter, q.fy)}
           </Panel>
         ))}
       </div>

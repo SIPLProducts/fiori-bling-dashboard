@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import type { SdLine } from "./sd-live";
-import { pcCategorySales, pcQuarterCategories, pcCategoryMatches } from "./pc-category-sales";
+import { pcCategorySales, pcQuarterCategories, pcCategoryMatches, visiblePcCategories } from "./pc-category-sales";
 import { materialProfitCenterRows } from "./material-profit-center";
 const row = (changes: Partial<SdLine>): SdLine => ({
   docNo: "1",
@@ -51,6 +51,39 @@ const row = (changes: Partial<SdLine>): SdLine => ({
   ...changes,
 });
 describe("category sales by profit center", () => {
+  it("hides blank and Unassigned card categories without changing rows or totals", () => {
+    const rows = ["", "   ", " Unassigned ", "BATTERY"].map((subGroup2) => row({ subGroup2 }));
+    const full = pcCategorySales(rows, "subGroup2");
+    expect(visiblePcCategories(full).map((g) => g.name)).toEqual(["BATTERY"]);
+    expect(full.reduce((sum, g) => sum + g.total, 0)).toBe(40);
+    expect(rows).toHaveLength(4);
+    expect(full).toHaveLength(4);
+  });
+  it("hides unnamed PC contributions but preserves full category totals and code-only fallback", () => {
+    const rows = materialProfitCenterRows([
+      row({ profitCtr: "", profitCtrName: "", amount: 50 }),
+      row({ profitCtr: "SERB111", profitCtrName: "", materialProfitCtr: "", materialProfitCtrName: "", amount: 20 }),
+    ]);
+    const full = pcCategorySales(rows, "customer");
+    const visible = visiblePcCategories(full);
+    expect(visible[0]?.pcs.map((p) => p.code)).toEqual(["SERB111"]);
+    expect(visible[0]?.total).toBe(70);
+    expect(full[0]?.pcs).toHaveLength(2);
+  });
+  it("returns no named entries when every PC contribution is unnamed", () => {
+    expect(visiblePcCategories(pcCategorySales([row({ profitCtr: "", profitCtrName: "" })], "customer"))).toEqual([]);
+    expect(visiblePcCategories(pcCategorySales([row({ profitCtrName: " Unassigned " })], "customer"))).toEqual([]);
+  });
+  it("fills Top 10 and quarterly rankings with named categories after hiding Unassigned", () => {
+    const rows = [row({ customer: "", customerName: "", amount: 1000 }),
+      ...Array.from({ length: 11 }, (_, i) => row({ customer: `C${i}`, customerName: `Customer ${i}`, amount: i + 1 }))];
+    const visible = visiblePcCategories(pcCategorySales(rows, "customer")).slice(0, 10);
+    expect(visible).toHaveLength(10);
+    expect(visible[0]?.key).toBe("C10");
+    expect(visible[9]?.key).toBe("C1");
+    const quarter = pcQuarterCategories(rows)[0];
+    expect(visiblePcCategories(pcCategorySales(quarter?.rows ?? [], "customer")).slice(0, 10)).toEqual(visible);
+  });
   it("keeps customer identity and exact PC contributions", () => {
     const groups = pcCategorySales(
       [row({}), row({ profitCtr: "B", profitCtrName: "PC Beta", amount: 20 }), row({ amount: 5 })],
