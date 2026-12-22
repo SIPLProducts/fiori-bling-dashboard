@@ -414,6 +414,13 @@
       "when": 1797856059917,
       "tag": "0058_fix_new_user_default_role_key",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797919780985,
+      "tag": "0059_profit_center_wise_sales",
+      "breakpoints": true
     }
   ]
 }

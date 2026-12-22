@@ -53,3 +53,5 @@
 - SO Ageing (ZAGEING1_NEW) rows upsert into public.so_ageing on WERKS + LGORT + MATNR + CHARG + MBLNR + MJAHR; after a successful non-empty reply, older rows are deleted; P_BUDAT is today (IST) unless a manual run uses a custom key date, buckets P2_BKT1-3 zero-padded, because SAP returns one ageing snapshot as of the key date.
 - Keep Daily Production posting-period defaults/options/matching in pure daily-production-filters helpers so screen totals, charts and exports share the same tested subset without additional fetching.
 - Detailed tables/Excel show plant code plus a "Plant Short Name" column via plantShort() (row's own short name, else the plant_short_names RPC lookup loaded by usePlantNames), so every screen labels plants the same way.
+
+- Profit Center Wise Sales reuses the stable Net Sales dataset, resolving material PCs only after original-PC access scoping; keep source access keys separate from display grouping to avoid widening permissions.

@@ -1,3 +1,6 @@
+import { hasTableAccess } from "@/lib/table-access";
+import { useLaunchpad } from "@/lib/use-launchpad";
+import { materialProfitCenterRows } from "@/lib/material-profit-center";
 import { topCustomersByQuarter } from "@/lib/sd-quarter-customers";
 import { RadiantDefs, radiantFill } from "@/components/radiant-defs";
 import { radiantBar } from "@/lib/radiant";
@@ -2022,10 +2025,12 @@ function FocusTable({
 
 
 function LinesTable({
+  materialPc = false,
   rows,
   pcColors,
   pcLegend,
 }: {
+  materialPc?: boolean;
   rows: SdLine[];
   pcColors: Map<string, string>;
   pcLegend: { key: string; label: string; value: number; color: string }[];
@@ -2033,7 +2038,11 @@ function LinesTable({
   const [hidden, setHidden] = useState<string[]>([]);
   const [page, setPage] = useState(0);
 
-  const visible = COLUMNS.filter((c) => !hidden.includes(c.key));
+  const columns = materialPc ? COLUMNS.flatMap((c): Column[] => c.key === "profitCtr" ? [
+    { key: "profitCtr", label: "Material Profit Center", render: (r) => r.profitCtr || "—" },
+    { key: "materialProfitCtrName", label: "Material Profit Centre Name", render: (r) => r.profitCtrName || "—" },
+  ] : c.key === "amount" ? [{ ...c, render: (r) => INR_EXACT(r.amount) }] : c.key === "quantity" || c.key === "totalAh" ? [{ ...c, render: (r) => r[c.key as "quantity" | "totalAh"].toLocaleString("en-IN", { maximumFractionDigits: 6 }) }] : [c]) : COLUMNS;
+  const visible = columns.filter((c) => !hidden.includes(c.key));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const slice = rows.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE);
@@ -2042,28 +2051,42 @@ function LinesTable({
       label: column.label,
       value: (row: SdLine) =>
         column.key === "amount"
-          ? Math.round(row.amount)
+          ? materialPc ? row.amount : Math.round(row.amount)
           : column.numeric
-            ? Number(column.render(row).replace(/[^\d.-]/g, ""))
+            ? materialPc && (column.key === "quantity" || column.key === "totalAh") ? row[column.key] : Number(column.render(row).replace(/[^\d.-]/g, ""))
             : column.render(row),
     }));
-    downloadCsv(selectCsvColumns(rows, columns), "sd-sales-lines.csv");
+    downloadCsv(selectCsvColumns(rows, columns), materialPc ? datedFileName("Profit Center Wise Sales", "csv") : "sd-sales-lines.csv");
   };
 
+  const exportExcel = async () => {
+    const { default: ExcelJS } = await import("exceljs");
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Profit Center Wise Sales");
+    sheet.columns = visible.map((c) => ({ header: c.label, key: c.key, width: c.numeric ? 22 : 30 }));
+    for (const row of rows) sheet.addRow(Object.fromEntries(visible.map((c) => [c.key, c.key === "amount" ? row.amount : c.numeric ? c.key === "quantity" || c.key === "totalAh" ? row[c.key] : Number(c.render(row).replace(/[^\d.-]/g, "")) : c.render(row)])));
+    sheet.views = [{ state: "frozen", ySplit: 1 }];
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: visible.length } };
+    sheet.getRow(1).font = { bold: true };
+    const url = URL.createObjectURL(new Blob([await workbook.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const link = document.createElement("a"); link.href = url; link.download = datedFileName("Profit Center Wise Sales", "xlsx");
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  };
   return (
     <Panel
-      title={`Net Sales List (${NUM(rows.length)})`}
+      title={`${materialPc ? "Profit Center Wise Sales" : "Net Sales"} List (${NUM(rows.length)})`}
       accent={1}
       actions={
         <div className="flex items-center gap-2">
           <MultiSelect
-            options={COLUMNS.map((c) => ({ value: c.key, label: c.label }))}
+            options={columns.map((c) => ({ value: c.key, label: c.label }))}
             selected={visible.map((c) => c.key)}
             onChange={(next) =>
-              setHidden(COLUMNS.filter((c) => !next.includes(c.key)).map((c) => c.key))
+              setHidden(columns.filter((c) => !next.includes(c.key)).map((c) => c.key))
             }
             placeholder="Columns"
           />
+          {materialPc ? <Button variant="export" size="sm" disabled={!visible.length} onClick={() => void exportExcel().catch(() => toast.error("Excel download failed"))}><Download className="mr-1 size-3.5" />Excel</Button> : null}
           <Button variant="export" size="sm" onClick={exportVisibleRows} disabled={!visible.length}>
             <Download className="mr-1 size-3.5" /> CSV
           </Button>
@@ -2170,7 +2193,11 @@ function LinesTable({
 
 /* -------------------------------- dashboard ------------------------------- */
 
-export function SdLiveDashboard() {
+export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }) {
+  const reportName = materialPc ? "Profit Center Wise Sales" : "Net Sales";
+  const screenKey = materialPc ? "sd.pc-wise-sales" : "sd.total-sales";
+  const { data: launchpad } = useLaunchpad();
+  const tableAllowed = Boolean(launchpad) && hasTableAccess(launchpad?.tableDeniedScreens, screenKey);
   const navigate = useNavigate();
   const dashboardRef = useRef<HTMLDivElement>(null);
   const [filters, setFilters] = useState<SdFilters>(() => currentSdFilters());
@@ -2188,14 +2215,17 @@ export function SdLiveDashboard() {
   const [typeLimit, setTypeLimit] = useState<ModelLimit>(10);
   const [showRevenuePerAh, setShowRevenuePerAh] = useState(false);
   const { data: lastSynced, refetch: refetchSync } = useReportSync("net-sales");
-  const { data: lines, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["sd-live-lines", "v4-kdgrp"],
+  const { data: lines, error: salesError, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["sd-live-lines", "v5-material-pc"],
     queryFn: fetchSdLines,
     ...STABLE_SALES_QUERY_OPTIONS,
   });
 
   const access = useUserAccess();
-  const all = useMemo(() => scopeRowsToAssigned(lines ?? [], access, { profitCentre: (r) => r.profitCtr }), [lines, access]);
+  const all = useMemo(() => {
+    const scoped = scopeRowsToAssigned(lines ?? [], access, { profitCentre: (r) => r.profitCtr });
+    return materialPc ? materialProfitCenterRows(scoped) : scoped;
+  }, [lines, access, materialPc]);
   const firstPostingDate = useMemo(
     () => all.map((row) => row.postingDate).filter(Boolean).sort()[0] ?? "",
     [all],
@@ -2205,11 +2235,12 @@ export function SdLiveDashboard() {
       setFilters((prev) => ({
         ...prev,
         ...shared,
+        ...(materialPc ? { profitCentres: prev.profitCentres } : {}),
         ...(shared.from || shared.to ? { fiscalYears: [], quarters: [] } : {}),
       }));
     applyShared(readSharedSalesFilters());
     return subscribeSharedSalesFilters(applyShared);
-  }, []);
+  }, [materialPc]);
   const typeFiltered = useMemo(() => {
     if (salesTypeTab === "All") return all;
     const target = salesTypeTab === "Services" ? "service" : salesTypeTab.toLowerCase();
@@ -2261,12 +2292,12 @@ export function SdLiveDashboard() {
   const opts = useMemo(
     () => ({
       plants: restrictToAssigned(uniqueValues(all, (r) => r.plant).filter((p) => !PLANT_OPTIONS_EXCLUDED.includes(p)), access?.plants, access?.unrestricted, (p) => p),
-      profitCentres: restrictToAssigned(profitCentreOptions(all), access?.profitCenters, access?.unrestricted, (o) => o.value),
+      profitCentres: materialPc ? profitCentreOptions(all) : restrictToAssigned(profitCentreOptions(all), access?.profitCenters, access?.unrestricted, (o) => o.value),
       segments: uniqueValues(all, (r) => r.businessSegment),
       customers: uniqueValues(all, (r) => r.customerName || r.customer),
       fiscalYears: uniqueValues(all, (r) => fiscalYearForDate(r.postingDate)).sort((a, b) => b.localeCompare(a)),
     }),
-    [all, access],
+    [all, access, materialPc],
   );
   const pdfFiscalYearLabel = useMemo(() => {
     const fiscalYears = filters.fiscalYears.length
@@ -2281,7 +2312,7 @@ export function SdLiveDashboard() {
       writeSharedSalesFilters({
         segments: next.segments,
         customers: next.customers,
-        profitCentres: next.profitCentres,
+        profitCentres: materialPc ? readSharedSalesFilters().profitCentres : next.profitCentres,
         from: next.from,
         to: next.to,
       });
@@ -2308,7 +2339,7 @@ export function SdLiveDashboard() {
     });
   const listChips: [keyof SdFilters, string][] = [
     ["plants", "Plant"],
-    ["profitCentres", "Profit centre"],
+    ["profitCentres", materialPc ? "Material Profit Center" : "Profit centre"],
     ["segments", "Segment"],
     ["customers", "Customer"],
   ];
@@ -2344,7 +2375,7 @@ export function SdLiveDashboard() {
         };
         requestAnimationFrame(waitForModelCharts);
       });
-      await exportDashboardPdf(dashboardRef.current, datedFileName("Net Sales", "pdf"), "[data-pdf-exclude]", {
+      await exportDashboardPdf(dashboardRef.current, datedFileName(reportName, "pdf"), "[data-pdf-exclude]", {
         headerSelector: "[data-pdf-header]",
         blockSelector: "[data-pdf-page-block]",
         sectionBreakSelector: "[data-pdf-section-break]",
@@ -2369,7 +2400,7 @@ export function SdLiveDashboard() {
       const pcKey = r.profitCtr || "—";
       const a =
         focus === "revenue"
-          ? [pcKey, r.pcShortName || r.profitCtrName].filter(Boolean).join(" · ")
+          ? [pcKey, (materialPc ? r.profitCtrName : r.pcShortName || r.profitCtrName)].filter(Boolean).join(" · ")
           : r.customerName || r.customer || "—";
       const b = focus === "revenue" ? r.customerName || r.customer || "—" : r.docNo || "—";
       const key = `${a}||${b}`;
@@ -2390,6 +2421,8 @@ export function SdLiveDashboard() {
     return <GlassLoadingPage />;
   }
 
+  if (salesError) return <section className="rounded-md border border-border bg-card p-8"><h2 className="text-lg font-semibold">Unable to load sales data</h2><p className="mt-2 text-sm text-destructive">{salesError.message}</p><Button className="mt-4" onClick={() => void refetch()}>Retry</Button></section>;
+
   const totalRevenue = analytics.kpis.revenue;
   const salesBreakdown = buildSalesBreakdown(analytics.mixByType);
   const activeDate = filters.to || today;
@@ -2403,7 +2436,7 @@ export function SdLiveDashboard() {
   const pcColors = buildPcColors(filtered);
   const pcLabel = (key: string) => {
     const row = filtered.find((r) => (r.profitCtr || "—") === key);
-    return [key, row?.pcShortName || row?.profitCtrName].filter(Boolean).join(" · ");
+    return [key, (materialPc ? row?.profitCtrName : row?.pcShortName || row?.profitCtrName)].filter(Boolean).join(" · ");
   };
   const pcLegend = pcColors.ordered.slice(0, 12).map(([key, value]) => ({
     key,
@@ -2414,7 +2447,7 @@ export function SdLiveDashboard() {
 
   const focusHeaders: [string, string, string] =
     focus === "revenue"
-      ? ["Profit centre", "Customer name", "Amount in local cur."]
+      ? [materialPc ? "Material Profit Center" : "Profit centre", "Customer name", "Amount in local cur."]
       : ["Customer name", "Document No", "Amount in local cur."];
 
   const exportFocus = () =>
@@ -2424,7 +2457,7 @@ export function SdLiveDashboard() {
         [focusHeaders[1]]: r.b,
         [focusHeaders[2]]: Math.round(r.amount),
       })),
-      focus === "revenue" ? "net-sales-by-profit-centre.csv" : "net-sales-by-customer-document.csv",
+      materialPc ? datedFileName(reportName, "csv") : focus === "revenue" ? "net-sales-by-profit-centre.csv" : "net-sales-by-customer-document.csv",
     );
 
 
@@ -2447,7 +2480,7 @@ export function SdLiveDashboard() {
         profitCentres: filters.profitCentres,
         plants: filters.plants,
         kpi: "",
-        src: "",
+        src: materialPc ? "pc-wise-sales" : "",
         q: "",
         page: 1,
       },
@@ -2463,6 +2496,7 @@ export function SdLiveDashboard() {
             <p className="mt-1 text-xs font-semibold text-card-foreground">HBL Engineering Limited</p>
           </div>
           <div className="shrink-0 rounded-full border border-primary/25 bg-primary/5 px-4 py-2 text-right text-xs font-semibold text-foreground">
+            {materialPc ? <p className="mb-1 text-base">{reportName}</p> : null}
             {pdfFiscalYearLabel}
           </div>
         </div>
@@ -2471,7 +2505,7 @@ export function SdLiveDashboard() {
       {/* executive header */}
       <div data-pdf-exclude className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-foreground">Sales Dashboard</h2>
+          <h2 className="text-2xl font-semibold text-foreground">{materialPc ? reportName : "Sales Dashboard"}</h2>
           <p className="text-sm text-muted-foreground">Executive Overview</p>
           <p data-pdf-exclude className="mt-1 text-xs text-muted-foreground">{lastSyncedLabel(lastSynced)}</p>
         </div>
@@ -2487,7 +2521,7 @@ export function SdLiveDashboard() {
             const [result] = await Promise.all([refetch(), refetchSync()]);
             return result;
           }} />
-          <SyncNowButton endpointName="Sales_Reports_KPI" label="Net Sales" className="h-9" onSynced={() => Promise.all([refetch(), refetchSync()])} />
+          <SyncNowButton endpointName="Sales_Reports_KPI" label={reportName} className="h-9" onSynced={() => Promise.all([refetch(), refetchSync()])} />
           <Button
             variant="outline"
             size="sm"
@@ -2531,7 +2565,7 @@ export function SdLiveDashboard() {
               disabled={!activeChips.length}
               onClick={() => {
                 setFilters(currentSdFilters());
-                writeSharedSalesFilters({ segments: [], customers: [], profitCentres: [], from: "", to: "" });
+                writeSharedSalesFilters({ segments: [], customers: [], profitCentres: materialPc ? readSharedSalesFilters().profitCentres : [], from: "", to: "" });
               }}
             >
               <RotateCcw className="mr-1 size-3.5" /> Reset
@@ -2673,7 +2707,7 @@ export function SdLiveDashboard() {
 
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-12">
               <label className="min-w-0 text-xs font-medium text-muted-foreground md:col-span-2 lg:col-span-4">
-                Profit centre
+                {materialPc ? "Material Profit Center" : "Profit centre"}
                 <div className="mt-1">
                   <MultiSelect
                     options={opts.profitCentres}
@@ -2731,7 +2765,7 @@ export function SdLiveDashboard() {
         data-pdf-page-block
         className={`flex flex-wrap items-center gap-3 ${pdfBusy ? "justify-between bg-card px-4 py-2" : "justify-end"}`}
       >
-        {pdfBusy ? <h2 className="text-base font-semibold text-foreground">Sales Dashboard</h2> : null}
+        {pdfBusy ? <h2 className="text-base font-semibold text-foreground">{materialPc ? reportName : "Sales Dashboard"}</h2> : null}
         <div className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 p-1">
           {SALES_TYPE_TABS.map((tab) => (
             <button
@@ -2771,7 +2805,7 @@ export function SdLiveDashboard() {
               postingCount={filtered.length}
               breakdown={salesBreakdown}
               target={null}
-              onClick={() => setFocus(focus === "revenue" ? null : "revenue")}
+              onClick={() => { if (tableAllowed) setFocus(focus === "revenue" ? null : "revenue"); }}
               active={focus === "revenue"}
             />
             </div>
@@ -2839,13 +2873,13 @@ export function SdLiveDashboard() {
           </div>
 
           {focus ? (
-            <FocusTable
-              title={focus === "revenue" ? "Net Sales by profit centre & customer" : "Billed Customers by document"}
+            <TableAccessGate screenKey={screenKey}><div data-pdf-exclude><FocusTable
+              title={focus === "revenue" ? materialPc ? "Net Sales by Material Profit Center & customer" : "Net Sales by profit centre & customer" : "Billed Customers by document"}
               headers={focusHeaders}
               rows={focusRows}
               onBack={() => setFocus(null)}
               onExport={exportFocus}
-            />
+            /></div></TableAccessGate>
           ) : (
             <>
           {/* Row A: customers + quarter cards; Row B: segment/contribution/mix/trend. PDF pairs cards. */}
@@ -3211,7 +3245,7 @@ export function SdLiveDashboard() {
               </Panel>
             )}
 
-            <Panel title="Top 10 Profit Centres" accent={4} expandable>
+            <Panel title={materialPc ? "Top 10 Material Profit Centers" : "Top 10 Profit Centres"} accent={4} expandable>
               {(full: boolean) => <BarList items={analytics.topProfitCentres} tone={0} full={full} valueFormatter={CRORES_VALUE} />}
             </Panel>
 
@@ -3301,8 +3335,9 @@ export function SdLiveDashboard() {
             </Panel>
           </div>
 
-          <TableAccessGate screenKey="sd.total-sales"><div data-pdf-exclude>
+          <TableAccessGate screenKey={screenKey}><div data-pdf-exclude>
             <LinesTable
+              materialPc={materialPc}
               rows={tableRows}
               pcColors={pcColors.map}
               pcLegend={pcLegend}

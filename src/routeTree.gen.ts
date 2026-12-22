@@ -39,6 +39,7 @@ import { Route as AuthenticatedReportsSdFinanceGstRouteImport } from './routes/_
 import { Route as AuthenticatedReportsSdKpiRouteImport } from './routes/_authenticated/reports/sd/kpi'
 import { Route as AuthenticatedReportsSdOpenSalesOrdersRouteImport } from './routes/_authenticated/reports/sd/open-sales-orders'
 import { Route as AuthenticatedReportsSdOrderBookRouteImport } from './routes/_authenticated/reports/sd/order-book'
+import { Route as AuthenticatedReportsSdPcWiseSalesRouteImport } from './routes/_authenticated/reports/sd/pc-wise-sales'
 import { Route as AuthenticatedReportsSdRegisterRouteImport } from './routes/_authenticated/reports/sd/register'
 import { Route as AuthenticatedReportsSdSitRouteImport } from './routes/_authenticated/reports/sd/sit'
 import { Route as AuthenticatedReportsSdSoAgeingRouteImport } from './routes/_authenticated/reports/sd/so-ageing'
@@ -225,6 +226,12 @@ const AuthenticatedReportsSdOrderBookRoute =
     path: '/reports/sd/order-book',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReportsSdPcWiseSalesRoute =
+  AuthenticatedReportsSdPcWiseSalesRouteImport.update({
+    id: '/reports/sd/pc-wise-sales',
+    path: '/reports/sd/pc-wise-sales',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportsSdRegisterRoute =
   AuthenticatedReportsSdRegisterRouteImport.update({
     id: '/reports/sd/register',
@@ -328,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/reports/sd/kpi': typeof AuthenticatedReportsSdKpiRoute
   '/reports/sd/open-sales-orders': typeof AuthenticatedReportsSdOpenSalesOrdersRoute
   '/reports/sd/order-book': typeof AuthenticatedReportsSdOrderBookRoute
+  '/reports/sd/pc-wise-sales': typeof AuthenticatedReportsSdPcWiseSalesRoute
   '/reports/sd/register': typeof AuthenticatedReportsSdRegisterRoute
   '/reports/sd/sit': typeof AuthenticatedReportsSdSitRoute
   '/reports/sd/so-ageing': typeof AuthenticatedReportsSdSoAgeingRoute
@@ -370,6 +378,7 @@ export interface FileRoutesByTo {
   '/reports/sd/kpi': typeof AuthenticatedReportsSdKpiRoute
   '/reports/sd/open-sales-orders': typeof AuthenticatedReportsSdOpenSalesOrdersRoute
   '/reports/sd/order-book': typeof AuthenticatedReportsSdOrderBookRoute
+  '/reports/sd/pc-wise-sales': typeof AuthenticatedReportsSdPcWiseSalesRoute
   '/reports/sd/register': typeof AuthenticatedReportsSdRegisterRoute
   '/reports/sd/sit': typeof AuthenticatedReportsSdSitRoute
   '/reports/sd/so-ageing': typeof AuthenticatedReportsSdSoAgeingRoute
@@ -415,6 +424,7 @@ export interface FileRoutesById {
   '/_authenticated/reports/sd/kpi': typeof AuthenticatedReportsSdKpiRoute
   '/_authenticated/reports/sd/open-sales-orders': typeof AuthenticatedReportsSdOpenSalesOrdersRoute
   '/_authenticated/reports/sd/order-book': typeof AuthenticatedReportsSdOrderBookRoute
+  '/_authenticated/reports/sd/pc-wise-sales': typeof AuthenticatedReportsSdPcWiseSalesRoute
   '/_authenticated/reports/sd/register': typeof AuthenticatedReportsSdRegisterRoute
   '/_authenticated/reports/sd/sit': typeof AuthenticatedReportsSdSitRoute
   '/_authenticated/reports/sd/so-ageing': typeof AuthenticatedReportsSdSoAgeingRoute
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/reports/sd/kpi'
     | '/reports/sd/open-sales-orders'
     | '/reports/sd/order-book'
+    | '/reports/sd/pc-wise-sales'
     | '/reports/sd/register'
     | '/reports/sd/sit'
     | '/reports/sd/so-ageing'
@@ -502,6 +513,7 @@ export interface FileRouteTypes {
     | '/reports/sd/kpi'
     | '/reports/sd/open-sales-orders'
     | '/reports/sd/order-book'
+    | '/reports/sd/pc-wise-sales'
     | '/reports/sd/register'
     | '/reports/sd/sit'
     | '/reports/sd/so-ageing'
@@ -546,6 +558,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reports/sd/kpi'
     | '/_authenticated/reports/sd/open-sales-orders'
     | '/_authenticated/reports/sd/order-book'
+    | '/_authenticated/reports/sd/pc-wise-sales'
     | '/_authenticated/reports/sd/register'
     | '/_authenticated/reports/sd/sit'
     | '/_authenticated/reports/sd/so-ageing'
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportsSdOrderBookRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports/sd/pc-wise-sales': {
+      id: '/_authenticated/reports/sd/pc-wise-sales'
+      path: '/reports/sd/pc-wise-sales'
+      fullPath: '/reports/sd/pc-wise-sales'
+      preLoaderRoute: typeof AuthenticatedReportsSdPcWiseSalesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reports/sd/register': {
       id: '/_authenticated/reports/sd/register'
       path: '/reports/sd/register'
@@ -911,6 +931,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportsSdKpiRoute: typeof AuthenticatedReportsSdKpiRoute
   AuthenticatedReportsSdOpenSalesOrdersRoute: typeof AuthenticatedReportsSdOpenSalesOrdersRoute
   AuthenticatedReportsSdOrderBookRoute: typeof AuthenticatedReportsSdOrderBookRoute
+  AuthenticatedReportsSdPcWiseSalesRoute: typeof AuthenticatedReportsSdPcWiseSalesRoute
   AuthenticatedReportsSdRegisterRoute: typeof AuthenticatedReportsSdRegisterRoute
   AuthenticatedReportsSdSitRoute: typeof AuthenticatedReportsSdSitRoute
   AuthenticatedReportsSdSoAgeingRoute: typeof AuthenticatedReportsSdSoAgeingRoute
@@ -961,6 +982,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportsSdOpenSalesOrdersRoute:
     AuthenticatedReportsSdOpenSalesOrdersRoute,
   AuthenticatedReportsSdOrderBookRoute: AuthenticatedReportsSdOrderBookRoute,
+  AuthenticatedReportsSdPcWiseSalesRoute:
+    AuthenticatedReportsSdPcWiseSalesRoute,
   AuthenticatedReportsSdRegisterRoute: AuthenticatedReportsSdRegisterRoute,
   AuthenticatedReportsSdSitRoute: AuthenticatedReportsSdSitRoute,
   AuthenticatedReportsSdSoAgeingRoute: AuthenticatedReportsSdSoAgeingRoute,

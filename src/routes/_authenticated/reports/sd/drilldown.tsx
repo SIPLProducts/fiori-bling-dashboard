@@ -1,3 +1,7 @@
+import { materialProfitCenterRows } from "@/lib/material-profit-center";
+import { scopeRowsToAssigned } from "@/lib/user-access";
+import { useUserAccess } from "@/lib/use-user-access";
+import { datedFileName } from "@/lib/format";
 import { useMemo } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -64,10 +68,14 @@ function NetSalesDrilldown() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: launchpad, isLoading: accessLoading } = useLaunchpad();
-  const allowed = hasScreen(launchpad?.screens, "sd.total-sales")
-    && hasTableAccess(launchpad?.tableDeniedScreens, "sd.total-sales");
+  const materialPc = search.src === "pc-wise-sales";
+  const reportName = materialPc ? "Profit Center Wise Sales" : "Net Sales Drill-down";
+  const screenKey = materialPc ? "sd.pc-wise-sales" : "sd.total-sales";
+  const access = useUserAccess();
+  const allowed = hasScreen(launchpad?.screens, screenKey)
+    && hasTableAccess(launchpad?.tableDeniedScreens, screenKey);
   const { data, isLoading } = useQuery({
-    queryKey: ["sd-live-lines", "v4-kdgrp"],
+    queryKey: ["sd-live-lines", "v5-material-pc"],
     queryFn: fetchSdLines,
     enabled: allowed,
     ...STABLE_SALES_QUERY_OPTIONS,
@@ -85,12 +93,13 @@ function NetSalesDrilldown() {
       customers: search.customer ? [search.customer] : [],
       search: search.q,
     };
-    let result = applySdFilters(data ?? [], filters).filter((row) => monthMatches(row, search.month));
+    const scoped = scopeRowsToAssigned(data ?? [], access, { profitCentre: (row) => row.profitCtr });
+    let result = applySdFilters(materialPc ? materialProfitCenterRows(scoped) : scoped, filters).filter((row) => monthMatches(row, search.month));
     if (search.salesType) {
       result = result.filter((row) => row.salesType.toLowerCase() === search.salesType.toLowerCase());
     }
     return result;
-  }, [data, search]);
+  }, [data, search, access, materialPc]);
 
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const page = Math.min(search.page, pages);
@@ -118,7 +127,7 @@ function NetSalesDrilldown() {
         Item: row.docItem,
         "Customer code": row.customer,
         "Customer name": row.customerName,
-        "Profit centre": row.pcShortName || row.profitCtrName || row.profitCtr,
+        ...(materialPc ? { "Material Profit Center": row.profitCtr, "Material Profit Centre Name": row.profitCtrName } : { "Profit centre": row.pcShortName || row.profitCtrName || row.profitCtr }),
         Material: row.material,
         "Material description": row.materialDesc,
         Quantity: row.quantity,
@@ -128,26 +137,26 @@ function NetSalesDrilldown() {
         Segment: row.businessSegment || row.segment,
         "Sales employee": row.salesRepName,
       })),
-      "net-sales-posting-lines.csv",
+      materialPc ? datedFileName("Profit Center Wise Sales", "csv") : "net-sales-posting-lines.csv",
     );
 
   if (!accessLoading && !allowed) {
     return (
-      <ReportShell title="Net Sales Drill-down" description="Detailed SAP posting lines">
-        <AccessDenied area="Net Sales Drill-down" />
+      <ReportShell title={reportName} description="Detailed SAP posting lines">
+        <AccessDenied area={reportName} />
       </ReportShell>
     );
   }
 
   return (
     <ReportShell
-      title={kpiLabel ? `${kpiLabel} — Drill-down` : "Net Sales Drill-down"}
+      title={kpiLabel ? `${kpiLabel} — Drill-down` : reportName}
       description="Detailed SAP posting lines by month and customer"
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button asChild variant="outline" size="sm">
-            {fromManagement ? (
+            {materialPc ? (<Link to="/reports/sd/pc-wise-sales"><ChevronLeft /> Back to Profit Center Wise Sales</Link>) : fromManagement ? (
               <Link to="/management-dashboard">
                 <ChevronLeft /> Back to Dashboard
               </Link>
@@ -187,7 +196,7 @@ function NetSalesDrilldown() {
             <div className="max-h-[620px] overflow-auto rounded-md border border-border">
               <table className="w-full text-xs">
                 <thead className="sticky top-0 z-10 bg-muted text-left text-[11px] uppercase text-muted-foreground">
-                  <tr>{["Posting date", "Month", "Document / Item", "Customer", "Profit centre", "Material", "Quantity", "Amount in local cur.", "Sales type", "Segment", "Sales employee"].map((label) => <th key={label} className={`px-3 py-2.5 font-semibold whitespace-nowrap ${label === "Quantity" || label.startsWith("Amount") ? "text-right" : ""}`}>{label}</th>)}</tr>
+                  <tr>{["Posting date", "Month", "Document / Item", "Customer", ...(materialPc ? ["Material Profit Center", "Material Profit Centre Name"] : ["Profit centre"]), "Material", "Quantity", "Amount in local cur.", "Sales type", "Segment", "Sales employee"].map((label) => <th key={label} className={`px-3 py-2.5 font-semibold whitespace-nowrap ${label === "Quantity" || label.startsWith("Amount") ? "text-right" : ""}`}>{label}</th>)}</tr>
                 </thead>
                 <tbody>
                   {visible.map((row, index) => (
@@ -196,7 +205,7 @@ function NetSalesDrilldown() {
                       <td className="px-3 py-2 whitespace-nowrap">{row.month || "—"}</td>
                       <td className="px-3 py-2 whitespace-nowrap font-medium">{row.docNo || "—"} / {row.docItem || "—"}</td>
                       <td className="max-w-64 px-3 py-2"><span className="block truncate" title={`${row.customerName || row.customer} (${row.customer})`}>{row.customerName || row.customer || "—"}</span></td>
-                      <td className="max-w-52 px-3 py-2"><span className="block truncate" title={row.pcShortName || row.profitCtrName || row.profitCtr}>{row.pcShortName || row.profitCtrName || row.profitCtr || "—"}</span></td>
+                      {materialPc ? <><td className="px-3 py-2 whitespace-nowrap">{row.profitCtr || "—"}</td><td className="px-3 py-2">{row.profitCtrName || "—"}</td></> : <td className="max-w-52 px-3 py-2"><span className="block truncate" title={row.pcShortName || row.profitCtrName || row.profitCtr}>{row.pcShortName || row.profitCtrName || row.profitCtr || "—"}</span></td>}
                       <td className="max-w-64 px-3 py-2"><span className="block truncate" title={`${row.material} · ${row.materialDesc}`}>{row.materialDesc || row.material || "—"}</span></td>
                       <td className="px-3 py-2 text-right tabular whitespace-nowrap">{number(row.quantity)} {row.unit}</td>
                       <td className={`px-3 py-2 text-right font-medium tabular whitespace-nowrap ${row.amount < 0 ? "text-destructive" : ""}`}>{money(row.amount)}</td>

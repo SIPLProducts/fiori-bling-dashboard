@@ -1,3 +1,4 @@
+import { PcWiseSalesLaunchCard } from "@/components/pc-wise-sales-launch-card";
 import type React from "react";
 import type { CSSProperties } from "react";
 import { useState } from "react";
@@ -109,6 +110,7 @@ function CardSurface({ label, value, note, icon: Icon, trend, href, onOpen, acce
 
 export function TileCard({ tile, kpi }: { tile: TileRecord; kpi?: KpiValue }) {
   const fallback = <CardSurface label={tile.title} value={kpi ? `${compact(kpi.value)}${kpi.unit ? ` ${kpi.unit}` : ""}` : "Open"} note={kpi?.footer ?? tile.subtitle ?? "Live SAP report"} icon={ICONS[tile.kpi_key as keyof typeof ICONS] ?? TableProperties} trend={kpi?.trend} href={tile.target_path ?? "/launchpad"} accent={(tile.sort_order % 6) + 1} />;
+  if (tile.target_path === "/reports/sd/pc-wise-sales") return <PcWiseSalesLaunchCard />;
   if (tile.kind === "launch" && tile.target_path === "/reports/module/sd") return <NetSalesLaunchCard fallback={fallback} />;
   if (tile.kpi_key === "sd_open_orders") return <OpenSalesOrdersLaunchCard fallback={fallback} />;
   if (tile.kpi_key === "sd_order_book" || tile.target_path === "/reports/sd/order-book") return <OrderBookLaunchCard fallback={fallback} />;
