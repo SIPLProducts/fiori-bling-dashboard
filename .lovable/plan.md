@@ -8,10 +8,10 @@ Keep the screen named **Profit Center Wise Sales** and its existing design. Its 
 Keep every eligible row, including fallback rows, in totals and visualizations. Group by code so matching descriptions do not merge different profit centers.
 
 ## Changes
-1. Verify the existing resolved profit-center grouping is used consistently by the screen filters, Top 10 profit-center chart, launchpad rankings and drilldowns. Correct any inconsistent path found without changing the Net Sales screen.
+1. Make profit-center-based results clear across **every dashboard card**, not only the Top 10 chart. Confirm whether this means replacing other categories with profit centers, splitting existing category charts by profit center, or showing all cards for a selected profit center. Hold this part until the user answers. Apply the chosen presentation consistently to quarterly cards, trends, rankings and PDFs, without changing Net Sales.
 2. Remove **Net Sales · Material Profit Center** from the Profit Center Wise Sales launchpad card.
 3. Remove **Net Sales by material profit center** from the screen subtitle. Retain the main **Profit Center Wise Sales** heading.
-4. Keep the existing cards, net-sales calculation, Top 10 ranking, permissions, table/Excel columns and PDF design unchanged.
+4. Preserve the net-sales calculation, Top 10 limit, permissions, full-value table/Excel columns and PDF styling. Adjust card categories and labels only as required by the chosen profit-center presentation.
 
 ## Technical details
 The current helper already resolves material profit centers with an original-PC fallback. The screen and launchpad apply it after original-profit-center access scoping. Preserve that order so display grouping cannot widen access.
