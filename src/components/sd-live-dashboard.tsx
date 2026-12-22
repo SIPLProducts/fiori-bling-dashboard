@@ -1,4 +1,4 @@
-import { PcSalesVisualizations } from "@/components/pc-sales-visualizations";
+import { PcSalesVisualizations, type PcCategorySelection } from "@/components/pc-sales-visualizations";
 import { hasTableAccess } from "@/lib/table-access";
 import { useLaunchpad } from "@/lib/use-launchpad";
 import { materialProfitCenterRows } from "@/lib/material-profit-center";
@@ -2465,7 +2465,7 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
 
 
   const trend = buildTrend(analytics.monthly, trendMode);
-  const openDrilldown = (selection: { month?: string; customer?: string; profitCentre?: string; quarter?: string }) => {
+  const openDrilldown = (selection: { month?: string; customer?: string; profitCentre?: string; quarter?: string; fiscalYear?: string; category?: PcCategorySelection["category"]; value?: string }) => {
     const monthIndex = selection.month ? MONTHS.indexOf(selection.month.toUpperCase().slice(0, 3)) : -1;
     const month = monthIndex >= 0 && trend.cy ? `${trend.cy}-${String(monthIndex + 1).padStart(2, "0")}` : "";
     navigate({
@@ -2475,7 +2475,9 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
         customer: selection.customer ?? "",
         from: filters.from,
         to: filters.to,
-        fiscalYears: filters.fiscalYears,
+        fiscalYears: selection.fiscalYear ? [selection.fiscalYear] : filters.fiscalYears,
+        category: selection.category ?? "",
+        categoryValue: selection.value ?? "",
         quarters: selection.quarter ? [selection.quarter] : filters.quarters,
         salesType: salesTypeTab === "All" ? "" : salesTypeTab === "Services" ? "Service" : salesTypeTab,
         segments: filters.segments,
@@ -2800,7 +2802,6 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
         </section>
       ) : (
         <>
-          {materialPc ? <PcSalesVisualizations rows={filtered} pdf={pdfBusy} onSelect={(profitCentre, quarter) => { if (tableAllowed) openDrilldown({ profitCentre, ...(quarter ? { quarter } : {}) }); }} /> : <>
           <div data-pdf-page-block className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-4">
             <TotalSalesCard
@@ -2829,10 +2830,11 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
             </div>
           </div>
 
-          <div data-pdf-page-block>
+          {!materialPc && <div data-pdf-page-block>
             <QuarterAnalysis summaries={quarterSummaries} />
-          </div>
+          </div>}
 
+          {materialPc ? <PcSalesVisualizations rows={filtered} pdf={pdfBusy} onSelect={(selection) => { if (tableAllowed) openDrilldown(selection); }} /> : <>
           <div data-pdf-page-block data-pdf-section-break className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-4">
             <Panel title="Sales by Main Group" accent={5} expandable>
@@ -3341,6 +3343,7 @@ export function SdLiveDashboard({ materialPc = false }: { materialPc?: boolean }
             </>
           )}
           </>}
+          {materialPc && <div data-pdf-page-block className="grid grid-cols-2 gap-4"><KpiCard label="Total LAH" value={LAKHS_VALUE(analytics.kpis.positiveAhTotal)} tone={4} icon={Building2} caption="Total AH > 0" /><KpiCard label="AH Sales" value={CRORES(analytics.kpis.positiveAhSales)} tone={1} icon={IndianRupee} caption="Local currency amount where Total AH > 0" /></div>}
           {(!focus || materialPc) && <TableAccessGate screenKey={screenKey}><div data-pdf-exclude>
             <LinesTable
               materialPc={materialPc}

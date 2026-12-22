@@ -1,3 +1,4 @@
+import { pcCategoryMatches } from "@/lib/pc-category-sales";
 import { materialProfitCenterRows } from "@/lib/material-profit-center";
 import { scopeRowsToAssigned } from "@/lib/user-access";
 import { useUserAccess } from "@/lib/use-user-access";
@@ -23,6 +24,8 @@ const strings = (value: unknown) =>
 
 export const Route = createFileRoute("/_authenticated/reports/sd/drilldown")({
   validateSearch: (search: Record<string, unknown>) => ({
+    ...(typeof search["category"] === "string" ? { category: search["category"] } : {}),
+    ...(typeof search["categoryValue"] === "string" ? { categoryValue: search["categoryValue"] } : {}),
     month: typeof search["month"] === "string" ? search["month"] : "",
     customer: typeof search["customer"] === "string" ? search["customer"] : "",
     from: typeof search["from"] === "string" ? search["from"] : "",
@@ -95,6 +98,7 @@ function NetSalesDrilldown() {
     };
     const scoped = scopeRowsToAssigned(data ?? [], access, { profitCentre: (row) => row.profitCtr });
     let result = applySdFilters(materialPc ? materialProfitCenterRows(scoped) : scoped, filters).filter((row) => monthMatches(row, search.month));
+    if (materialPc && search.category) result = result.filter((row) => pcCategoryMatches(row, search.category ?? "", search.categoryValue ?? ""));
     if (search.salesType) {
       result = result.filter((row) => row.salesType.toLowerCase() === search.salesType.toLowerCase());
     }
