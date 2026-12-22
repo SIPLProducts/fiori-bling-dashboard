@@ -1,41 +1,37 @@
 # Profit Center Wise Sales
 
-## Goal
-Add a separate **Profit Center Wise Sales** screen under **Sales & Distribution**, using the existing Net Sales SAP API and matching the Net Sales screen design. Keep the existing Net Sales screen unchanged.
+## Requested result
+Keep the screen named **Profit Center Wise Sales** and its existing design. Its dashboard and profit-center visualizations must use:
+- **PRCTR1** as the profit-center code and **RTEXT** as its name when populated.
+- **PRCTR** and its corresponding description when PRCTR1 and RTEXT are empty.
 
-## Profit-center rules
-- **PRCTR1 → Material Profit Center**.
-- **RTEXT → Material Profit Centre Name**.
-- When PRCTR1 is populated, group the row under PRCTR1 and display RTEXT as its name.
-- When PRCTR1 is empty, RTEXT is also empty as confirmed by you. Use **PRCTR** instead, with its corresponding original profit-center description. For example, an empty PRCTR1/RTEXT with PRCTR `SERB111` belongs to `SERB111`.
-- Group by code, not description, so identical descriptions do not merge different profit centers. If a description is unavailable, display the code rather than dropping the row.
-- Preserve every eligible sales row and the existing Net Sales monetary calculation. Changing profit-center grouping must not change the underlying sales total.
+Keep every eligible row, including fallback rows, in totals and visualizations. Group by code so matching descriptions do not merge different profit centers.
 
-## Screen and launchpad
-1. Add the report and its launchpad tile to Sales & Distribution with the exact title **Profit Center Wise Sales**.
-2. Reuse the Net Sales layout, radiant card colors, charts, summary tiles, filters, quarterly cards, theme behavior, and export appearance.
-3. Use the resolved material profit center for this report's profit-center filter, grouping, labels, and drilldowns. Show code and name in the filter.
-4. Include **Top 10 Material Profit Centers**, ranked by filtered Net Sales. Keep all profit centers in overall totals and detailed data; Top 10 limits only the chart.
-5. Show separate **Material Profit Center** and **Material Profit Centre Name** columns in the detailed table and Excel, including the resolved fallback values.
-6. Default to the current April–March financial year, retaining explicit shared/date selections. Data changes only through Refresh/Sync, with the same SAP sync as Net Sales—not a separate SAP endpoint or schedule.
-7. Give this report its own screen permission and per-user Table Access entry. Table Access No hides the detailed table and Excel, while leaving permitted charts and PDF available. Preserve existing row-level visibility and assigned-user restrictions before grouping; material PC fallback must not widen access.
-8. Use this screen's name in exports: `Profit Center Wise Sales_DD-MM-YYYY`, dated in IST. PDF contains dashboard cards, not the detailed table or filter controls.
+## Changes
+1. Make **every chart use profit-center names**, replacing customer, material, segment, group, salesperson, industry, model and type categories in this report. Preserve the Net Sales visual style, not its unrelated category labels.
+   - Show **Top 10 Profit Centers** ranked by filtered net sales.
+   - Replace customer-based QTR 1–4 cards with **Top 10 Profit Centers — QTR 1/2/3/4**, using each quarter’s actual rows and the existing dynamic quarter visibility.
+   - Use profit-center categories in bar charts, donuts and treemaps; use **Profit Center Contribution** for the contribution chart.
+   - Show **Profit Center Sales Trend** with dates on the horizontal axis and separate named profit-center series, rather than an undifferentiated sales line. Quarterly comparison also distinguishes profit centers.
+   - Replace remaining non-PC charts with meaningful PC views, such as quarterly PC comparisons and PC sales/AH comparisons, rather than relabelling customer or material values as PCs. Avoid duplicate copies of the same ranking.
+   - Summary tiles remain totals of every eligible profit center; management highlights identify profit centers rather than customers or materials.
+   - Chart headings, legends, tooltips and click-throughs consistently identify the resolved profit-center code/name. Long names remain readable, with full names in tooltips.
+   - Apply the same PC-based visualizations to PDFs. Keep Net Sales unchanged.
+2. Remove **Net Sales · Material Profit Center** from the Profit Center Wise Sales launchpad card.
+3. Remove **Net Sales by material profit center** from the screen subtitle. Retain the main **Profit Center Wise Sales** heading.
+4. Preserve the net-sales calculation, Top 10 limit, permissions, full-value table/Excel columns and PDF styling. Adjust card categories and labels only as required by the chosen profit-center presentation.
 
-## Technical implementation
-- Existing code maps PRCTR first into `profit_ctr`, and the separate material fields currently read older `MAT_PRCTR` aliases. The database already has `material_profit_ctr`, `material_profit_ctr_name`, and `raw` columns.
-- Extend the material-field mapper to prioritize PRCTR1/RTEXT while retaining compatible aliases. Do not repurpose `profit_ctr` or `profit_ctr_name`, since existing reports and access rules depend on them.
-- Backfill the existing material columns from stored raw SAP fields so existing synced data can populate the new report without requiring another SAP call. Preserve original profit-center fields and snapshot identity.
-- Extend the shared complete paginated sales dataset to include the material fields. Version the shared query key when its row shape changes, and keep refresh-on-click behavior.
-- Extract a pure profit-center resolver and use a report-specific view of the shared dashboard so Net Sales keeps its current grouping, title, permissions, and export behavior. Keep original access keys separate from display/grouping keys.
-- Add `/reports/sd/pc-wise-sales`, the shared screen registry entry, launchpad integration, and an additive tile/admin-permission migration. Other roles receive access through the existing permission controls.
-- Mirror Cloud migration changes in timestamped `supabase/migrations` for self-hosted deployment. No new sales table or SAP API setting is needed.
+## Technical details
+The current helper already resolves material profit centers with an original-PC fallback. The screen and launchpad apply it after original-profit-center access scoping. Preserve that order so display grouping cannot widen access.
+
+The requested captions are in the Profit Center Wise Sales launchpad card and its report route. Build report-specific, pure profit-center aggregations from the existing filtered dataset. Do not overwrite customer/material fields to trick shared analytics into grouping by profit center. Keep date filters, net-sales arithmetic and original-PC access scoping intact. Chart limits must not truncate summary totals, detailed rows or Excel data.
+
+This request does not require a new SAP endpoint, database change or sync change.
 
 ## Verification
-- Test PRCTR1/RTEXT priority when original PRCTR differs.
-- Test empty PRCTR1/RTEXT falling back to PRCTR, including `SERB111`.
-- Test missing descriptions, separate codes with identical names, and unchanged full sales totals.
-- Test Top 10 ranking after filtering without truncating totals or table/Excel data.
-- Test that original user-access restrictions still apply before material-PC grouping.
-- Check the new screen and launchpad with populated data; verify filters, drilldowns, Refresh/Sync, and Yes/No Table Access.
-- Download Excel and PDF to check resolved fields, screen title, filenames, and readable chart labels.
-- Recheck Net Sales for unchanged grouping, values, layout, permissions, and exports. Resolve build errors and run the relevant tests before completion.
+- Test populated PRCTR1/RTEXT and empty PRCTR1/RTEXT falling back to PRCTR, including SERB111.
+- Check filtered totals and Top 10 rankings retain fallback rows and keep distinct codes separate even when names match.
+- Test quarterly PC rankings against each quarter’s rows, and PC trend series against their dated source rows. Sum all profit-center aggregates back to the unchanged filtered net-sales total.
+- Verify every chart uses profit-center categories or series, not leftover customer/material/segment labels; chart clicks open matching PC rows.
+- Check the screen and launchpad in the browser: both captions absent, report heading present, resolved profit-center labels visible.
+- Run relevant existing tests and check for build errors; confirm Net Sales remains unchanged.

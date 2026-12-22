@@ -135,6 +135,7 @@ export async function exportDashboardPdf(
     sectionBreakSelector?: string;
     footerText?: string;
     preserveComputedChartColors?: boolean;
+    sequentialCapture?: boolean;
   },
 ) {
   if (!container) throw new Error("Dashboard is not available yet");
@@ -203,14 +204,17 @@ export async function exportDashboardPdf(
   const headerCanvas = headerElement
     ? await capture(headerElement)
     : null;
-  const blockCanvases = await Promise.all(
-    blocks.map(async (element) => ({
-      canvas: await capture(element),
-      startsSection: options?.sectionBreakSelector
-        ? element.matches(options.sectionBreakSelector)
-        : false,
-    })),
-  );
+  const captureBlock = async (element: HTMLElement) => ({
+    canvas: await capture(element),
+    startsSection: options?.sectionBreakSelector ? element.matches(options.sectionBreakSelector) : false,
+  });
+  const blockCanvases = options?.sequentialCapture
+    ? await (async () => {
+        const captures: Awaited<ReturnType<typeof captureBlock>>[] = [];
+        for (const element of blocks) captures.push(await captureBlock(element));
+        return captures;
+      })()
+    : await Promise.all(blocks.map(captureBlock));
 
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
   const marginX = 12;
